@@ -258,7 +258,8 @@ html { scroll-behavior: smooth; }
 
 /* ========== 디자인 가이드라인 (Guidelines) — 레퍼런스 Nexera 타이포·컬러 페이지 ========== */
 .cr-guide { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--space-16) var(--space-24); }
-.cr-guide__bar { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: var(--space-16); align-items: center; height: 56px;
+.cr-guide__head { width: calc((100% - var(--space-12)) * 4 / 12); padding-top: var(--space-24); margin-bottom: var(--space-12); }
+.cr-guide__bar { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-16); align-items: center; height: 56px;
   font-size: 11px; line-height: 16px; letter-spacing: .02em; color: var(--ink-muted); border-bottom: var(--hairline) solid var(--line); }
 .cr-guide__bar span:last-child { justify-self: end; }
 .cr-guide__lead { font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: -.01em; text-transform: uppercase; margin: var(--space-12) 0 var(--space-24); max-width: 1000px; }
@@ -348,7 +349,7 @@ html { scroll-behavior: smooth; }
   .cr-pagelabel { left: 20px; bottom: var(--space-4); font-size: 12px; }
   .cr-guide { padding: 0 20px var(--space-12); }
   .cr-guide__bar { grid-template-columns: 1fr auto; row-gap: 0; }
-  .cr-guide__bar span:nth-child(2) { display: none; }
+  .cr-guide__head { width: auto; padding-top: var(--space-12); margin-bottom: var(--space-8); }
   .cr-guide__lead { font-size: 24px; line-height: 32px; margin: var(--space-8) 0 var(--space-12); }
   .cr-guide__lead small { font-size: 15px; line-height: 24px; }
   .cr-guide__row { grid-template-columns: 1fr; gap: var(--space-4); }
@@ -693,7 +694,11 @@ body { overflow-x: clip; }
 </section>
 <section class="cr-screen" data-tab="interaction" data-label="Guidelines">
   <div class="cr-guide">
-    <div class="cr-guide__bar"><span>(Typography)</span><span>PRETENDARD</span><span>© 마주초롱등</span></div>
+    <div class="cr-guide__head">
+      <h2 class="cr-title">Design Guideline</h2>
+      <p class="cr-meta">Guideline</p>
+    </div>
+    <div class="cr-guide__bar"><span>(Typography)</span><span>PRETENDARD</span></div>
     <p class="cr-guide__lead">A light that brings us <em>face to face.</em>
       <small>서로를 마주할 때 비로소 빛나다. 한글과 영어 모두 Pretendard를 사용하여 현대적이고 깔끔한 느낌을 주고자 했다.</small></p>
 
