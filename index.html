@@ -222,9 +222,11 @@ body { margin: 0; font-family: var(--font-sans); background: var(--hanji-100); c
 
 
 /* ========== 현재 화면 이름 (왼쪽 아래 고정) ========== */
-.cr-pagelabel { position: fixed; left: var(--space-16); bottom: var(--space-8); z-index: 10; margin: 0;
+.cr-pagelabel { position: fixed; top: calc(var(--nav-height) + var(--space-4)); right: max(calc(var(--space-16) - 12px), calc((100vw - var(--container-max)) / 2 + var(--space-16) - 12px)); z-index: 10; margin: 0;
   font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .06em; color: var(--ink-muted); transition: color var(--ui-fade); }
-.cr-pagelabel.on-night { color: var(--on-night-muted); }
+.cr-pagelabel { padding: 4px 12px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--hanji-100) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.cr-pagelabel.on-night { color: var(--on-night-muted); background: color-mix(in srgb, var(--night-900) 78%, transparent); }
+@media (max-width: 767px) { .cr-pagelabel { top: calc(56px + var(--space-3)); right: 8px; font-size: 12px; } }
 
 /* ========== 스크롤 이동: 상단바 탭 → 섹션 ========== */
 html { scroll-behavior: smooth; }
@@ -346,7 +348,7 @@ html { scroll-behavior: smooth; }
   .cr-nav__brand { font-size: 14px; }
   .cr-nav__tabs { gap: var(--space-4); }
   .cr-nav__tabs a { font-size: 13px; }
-  .cr-pagelabel { left: 20px; bottom: var(--space-4); font-size: 12px; }
+  .cr-pagelabel { top: calc(56px + var(--space-3)); right: 20px; font-size: 12px; }
   .cr-guide { padding: 0 20px var(--space-12); }
   .cr-guide__bar { grid-template-columns: 1fr auto; row-gap: 0; }
   .cr-guide__head { width: auto; padding-top: var(--space-12); margin-bottom: var(--space-8); }
@@ -696,7 +698,6 @@ body { overflow-x: clip; }
   <div class="cr-guide">
     <div class="cr-guide__head">
       <h2 class="cr-title">Design Guideline</h2>
-      <p class="cr-meta">Guideline</p>
     </div>
     <div class="cr-guide__bar"><span>(Typography)</span><span>PRETENDARD</span></div>
     <p class="cr-guide__lead">A light that brings us <em>face to face.</em>
@@ -827,7 +828,7 @@ body { overflow-x: clip; }
   var label = document.getElementById('pagelabel');
   function top(s) { return s.getBoundingClientRect().top + window.scrollY; }
   function update() {
-    var y = window.scrollY, h = window.innerHeight, line = y + nav.offsetHeight + h / 3, mid = y + h / 2, bottom = y + h - 40;
+    var y = window.scrollY, h = window.innerHeight, line = y + nav.offsetHeight + h / 3, mid = y + h / 2, bottom = y + nav.offsetHeight + 24;
     var cur = 'concept', curSec = secs[0], under = secs[0];
     secs.forEach(function (s) { var t = top(s); if (t <= line) cur = s.dataset.tab; if (t <= mid) curSec = s; if (t <= bottom) under = s; });
     links.forEach(function (a) { if (a.classList.contains('cr-nav__brand')) return; if (a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
