@@ -117,7 +117,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--hanji-100); c
 
 /* ========== 1. 컨셉 소개 (ConceptIntro) ========== */
 .cr-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: min(100svh, 820px); }
-.cr-intro__text { padding: var(--space-16) var(--space-12) var(--space-16) var(--space-16); display: flex; flex-direction: column; justify-content: center; }
+.cr-intro__text { padding: var(--space-16) var(--space-12) var(--space-16) max(var(--space-16), calc((100cqw - var(--container-max)) / 2 + var(--space-16))); display: flex; flex-direction: column; justify-content: center; }
 .cr-intro__eyebrow { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .08em; color: var(--ink-muted); margin: 0 0 var(--space-4); }
 .is-night .cr-intro__eyebrow { color: var(--on-night-muted); }
 .is-night .cr-intro__name { border-color: var(--on-night); }
@@ -691,6 +691,55 @@ body { overflow-x: clip; }
     </div>
   </div>
 </section>
+<section class="cr-screen" data-tab="interaction" data-label="Guidelines">
+  <div class="cr-guide">
+    <div class="cr-guide__bar"><span>(Typography)</span><span>PRETENDARD</span><span>© 마주초롱등</span></div>
+    <p class="cr-guide__lead">A light that brings us <em>face to face.</em>
+      <small>서로를 마주할 때 비로소 빛나다. 한글과 영어 모두 Pretendard를 사용하여 현대적이고 깔끔한 느낌을 주고자 했다.</small></p>
+
+    <div class="cr-guide__row">
+      <div class="cr-guide__label"><b>Bold</b><span>Display · 128 · 제품명</span></div>
+      <p class="cr-guide__display">마주초롱<br>LIGHTING</p>
+    </div>
+
+    <div class="cr-guide__row">
+      <div class="cr-guide__label"><b>Bold</b><span>Titles · 28/36</span></div>
+      <p class="cr-guide__title">대화가 이어질 때만 빛이 나고, 언성이 높아지면 꺼지는 청사초롱 모티브의 소통 유도형 전등.</p>
+    </div>
+
+    <div class="cr-guide__row">
+      <div class="cr-guide__label"><b>Medium</b><span>Eyebrow · 14/20 · uppercase</span></div>
+      <p class="cr-guide__eyebrow">RENDERING&nbsp;&nbsp;&nbsp;SCENARIO&nbsp;&nbsp;&nbsp;DESIGN KEYWORD 01</p>
+    </div>
+
+    <div class="cr-guide__row">
+      <div class="cr-guide__label"><b>Regular</b><span>Body · 16/28 (캡션 13/20)</span></div>
+      <div class="cr-guide__body">
+        <p>과거에는 가로등이 없어 초롱불에 의지해 어두운 밤길을 걸었다. 빛이 귀했던 만큼, 초롱불은 어둠 속에서 길을 밝히는 소중한 존재였다. 마주초롱등은 서로 마주할 때 비로소 밝아지는 빛이다.</p>
+        <div class="cr-guide__glyphs">가 나 다 라 마 바 사 아 자 차 카 타 파 하<br>Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm<br>Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz<br>! ? &amp; @ # % → — · 0 1 2 3 4 5 6 7 8 9</div>
+      </div>
+    </div>
+
+    <div class="cr-guide__row">
+      <div class="cr-guide__label"><b>Colors</b><span>Night &amp; Hanji palette · 6 tones</span></div>
+      <div></div>
+    </div>
+    <div class="cr-guide__colors" style="margin-top:0">
+        <div class="cr-chip cr-chip--grad"><div><b>Majuchorong Glow</b><small>Signature gradient · 게이지</small></div></div>
+        <div class="cr-chip" style="--c:var(--night-900);--t:var(--on-night)"><span>01</span><div><b>Night</b><i>#1D2535</i><small>Base background</small></div></div>
+        <div class="cr-chip cr-chip--line" style="--c:var(--hanji-100);--t:var(--ink)"><span>02</span><div><b>Hanji</b><i>#F5F1E9</i><small>Light surfaces</small></div></div>
+        <div class="cr-chip" style="--c:var(--glow);--t:var(--ink)"><span>03</span><div><b>Glow</b><i>#E8B25C</i><small>Light source · accent</small></div></div>
+        <div class="cr-chip" style="--c:var(--hong);--t:var(--on-night)"><span>04</span><div><b>Hong</b><i>#A8463B</i><small>Conflict only</small></div></div>
+        <div class="cr-chip" style="--c:var(--cmf-matte-black);--t:var(--on-night)"><span>05</span><div><b>Matte Black</b><i>#232323</i><small>Joints · CMF</small></div></div>
+        <div class="cr-chip" style="--c:var(--cmf-aluminum);--t:var(--ink)"><span>06</span><div><b>Aluminum</b><i>#C9CDD2</i><small>Frame · CMF</small></div></div>
+        </div>
+
+    <div class="cr-guide__row cr-guide__row--sp">
+      <div class="cr-guide__label"><b>Spacing</b><span>4px 단위 · 10 steps</span></div>
+      <div class="cr-sps"><div class="cr-sp"><span class="cr-sp__name">space-1</span><span class="cr-sp__val">4px</span><span class="cr-sp__bar" style="width:var(--space-1)"></span><span class="cr-sp__use">이미지 사이 간격(갤러리 거터). 레퍼런스처럼 사진을 거의 붙인다.</span></div><div class="cr-sp"><span class="cr-sp__name">space-2</span><span class="cr-sp__val">8px</span><span class="cr-sp__bar" style="width:var(--space-2)"></span><span class="cr-sp__use">캡션 번호선과 글자 사이, 작은 요소 간격.</span></div><div class="cr-sp"><span class="cr-sp__name">space-3</span><span class="cr-sp__val">12px</span><span class="cr-sp__bar" style="width:var(--space-3)"></span><span class="cr-sp__use">캡션 제목과 설명 사이.</span></div><div class="cr-sp"><span class="cr-sp__name">space-4</span><span class="cr-sp__val">16px</span><span class="cr-sp__bar" style="width:var(--space-4)"></span><span class="cr-sp__use">문단 사이, 모바일 카드 안쪽.</span></div><div class="cr-sp"><span class="cr-sp__name">space-6</span><span class="cr-sp__val">24px</span><span class="cr-sp__bar" style="width:var(--space-6)"></span><span class="cr-sp__use">블록 제목과 내용 사이, 이미지와 캡션 사이.</span></div><div class="cr-sp"><span class="cr-sp__name">space-8</span><span class="cr-sp__val">32px</span><span class="cr-sp__bar" style="width:var(--space-8)"></span><span class="cr-sp__use">섹션 제목 아래 가로선과 본문 사이.</span></div><div class="cr-sp"><span class="cr-sp__name">space-12</span><span class="cr-sp__val">48px</span><span class="cr-sp__bar" style="width:var(--space-12)"></span><span class="cr-sp__use">섹션 안 큰 덩어리 사이, 모바일 섹션 위아래 여백.</span></div><div class="cr-sp"><span class="cr-sp__name">space-16</span><span class="cr-sp__val">64px</span><span class="cr-sp__bar" style="width:var(--space-16)"></span><span class="cr-sp__use">데스크톱 섹션 좌우 여백(page margin).</span></div><div class="cr-sp"><span class="cr-sp__name">space-24</span><span class="cr-sp__val">96px</span><span class="cr-sp__bar" style="width:var(--space-24)"></span><span class="cr-sp__use">데스크톱 섹션 위아래 여백.</span></div><div class="cr-sp"><span class="cr-sp__name">space-32</span><span class="cr-sp__val">128px</span><span class="cr-sp__bar" style="width:var(--space-32)"></span><span class="cr-sp__use">히어로·컨셉 소개의 위아래 여백.</span></div></div>
+    </div>
+  </div>
+</section>
 
 <section class="cr-screen is-night" data-tab="interaction" data-label="Interaction" id="interaction">
   <div class="cr-inner">
@@ -727,7 +776,7 @@ body { overflow-x: clip; }
 <section class="cr-screen is-night" data-tab="interaction" data-label="Interaction"><div class="cr-inner" style="padding:32px 40px">
   <div class="cr-qr">
     <div class="cr-qr__code"><img src="img/qr-site.svg" alt="마주초롱등 화면으로 가는 QR 코드"></div>
-    <div><b>휴대폰으로 열어보세요</b><p>QR을 찍으면 이 화면이 휴대폰에서 열립니다.<br>Interaction 탭에서 목소리에 따라 전등이 반응해요.</p></div>
+    <div><b>QR찍으면 휴대폰에서도 볼 수 있어요.</b></div>
   </div>
 </div></section>
 </main>
