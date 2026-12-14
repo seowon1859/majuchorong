@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마주초롱등</title>
+<meta name="claude:search" content="마주초롱등 소리 반응형 테이블 램프를 소개하는 한 페이지 웹사이트 시연. Concept, Rendering, Interaction 세 탭을 스크롤로 오가며 컨셉, 무드보드, 디자인 키워드, CMF, 렌더링, 치수 도면, 아두이노 로직을 보고, 소리에 따라 밝아지는 3D 전등 데모를 볼 수 있다. 한지 색과 밤 남색, 따뜻한 불빛 색을 쓴 제품 포트폴리오 사이트.">
+<style>
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Light.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Pretendard;src:url('fonts/Pretendard-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{
+--hanji-100:#f5f1e9;
+--hanji-200:#eae3d6;
+--night-900:#1d2535;
+--night-800:#283245;
+--night-line:#4a5568;
+--ink:#24211d;
+--ink-muted:#6b645a;
+--line:#cfc6b8;
+--on-night:#f1ebe0;
+--on-night-muted:#a9b0bc;
+--glow:#e8b25c;
+--glow-soft:#f3d9a8;
+--hong:#a8463b;
+--gauge-red:#e5766a;
+--gauge-orange:#eda160;
+--cmf-matte-black:#232323;
+--cmf-aluminum:#c9cdd2;
+--cmf-hanji-ivory:#efe4cc;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-6:24px;
+--space-8:32px;
+--space-12:48px;
+--space-16:64px;
+--space-24:96px;
+--space-32:128px;
+--radius-0:0px;
+--radius-sm:2px;
+--radius-md:8px;
+--radius-pill:999px;
+--container-max:1440px;
+--text-col-max:520px;
+--nav-height:72px;
+--nav-gap:80px;
+--bp-tablet:768px;
+--bp-desktop:1024px;
+--hairline:1px;
+--underline-active:2px;
+--glow-up:3s;
+--keep-alive:4s;
+--glow-down:3s;
+--conflict-hold:1s;
+--ui-fade:240ms;
+--font-sans:Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;}
+/* 마주초롱등 — component styles.
+   모든 화면은 .cr-screen 안에 둔다. .cr-screen은 컨테이너 쿼리 기준이라,
+   폭 767px 이하에서는 브라우저 크기와 상관없이 모바일 배치로 바뀐다. */
+
+body { margin: 0; font-family: var(--font-sans); background: var(--hanji-100); color: var(--ink);
+  -webkit-font-smoothing: antialiased; word-break: keep-all; }
+.cr-screen { word-break: keep-all; overflow-wrap: break-word; line-break: strict; container-type: inline-size; container-name: screen; background: var(--hanji-100); color: var(--ink); }
+.cr-screen.is-night { background: var(--night-900); color: var(--on-night); }
+.cr-inner { max-width: var(--container-max); margin: 0 auto; padding: var(--space-24) var(--space-16); box-sizing: border-box; }
+.cr-screen * { box-sizing: border-box; }
+.cr-screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 공통 글자 ---------- */
+.cr-credit { font-size: 12px; line-height: 16px; letter-spacing: .02em; color: var(--ink-muted); margin: 0 0 var(--space-12); }
+.is-night .cr-credit { color: var(--on-night-muted); }
+.cr-title { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -.01em; margin: 0; padding-bottom: var(--space-6);
+  border-bottom: var(--hairline) solid var(--ink); }
+.is-night .cr-title { border-color: var(--on-night); }
+.cr-sub { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: .08em; margin: var(--space-8) 0 var(--space-4); }
+.cr-body { font-size: 16px; line-height: 28px; margin: 0 0 var(--space-4); max-width: var(--text-col-max); color: var(--ink); }
+.is-night .cr-body { color: var(--on-night-muted); }
+.cr-meta { font-size: 13px; line-height: 20px; color: var(--ink-muted); margin: var(--space-4) 0 var(--space-6); }
+
+/* ---------- 이미지 자리 표시 (사진이 아직 없을 때) ---------- */
+.cr-ph { width: 100%; height: 100%; display: flex; align-items: flex-end; padding: var(--space-4);
+  background: var(--hanji-200); color: var(--ink-muted); font-size: 12px; line-height: 16px; }
+.is-night .cr-ph { background: var(--night-800); color: var(--on-night-muted); }
+
+/* ---------- 버튼 ---------- */
+.cr-btn { font: inherit; font-size: 13px; font-weight: 600; height: 32px; padding: 0 20px; border-radius: var(--radius-md);
+  border: 1px solid var(--glow); background: var(--glow); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2);
+  transition: background var(--ui-fade), color var(--ui-fade); }
+.cr-btn:hover { background: var(--glow-soft); border-color: var(--glow-soft); }
+.cr-btn--ghost { background: none; color: var(--on-night); border-color: var(--night-line); }
+.cr-btn--ghost:hover { background: var(--night-800); border-color: var(--on-night-muted); }
+.cr-btn:focus-visible { outline: 2px solid var(--on-night); outline-offset: 3px; }
+
+/* ---------- 카테고리 머리말 (밑줄 탭) ---------- */
+.cr-cat { position: relative; padding-bottom: var(--space-3); margin-bottom: var(--space-6);
+  font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .08em; color: var(--ink-muted); }
+.cr-cat span { position: relative; display: inline-block; color: var(--ink); }
+.cr-cat span::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-3));
+  height: var(--underline-active); background: var(--glow); }
+.is-night .cr-cat { color: var(--on-night-muted); }
+.is-night .cr-cat span { color: var(--on-night); }
+.cr-cat__sub { margin: calc(-1 * var(--space-3)) 0 var(--space-6); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.is-night .cr-cat__sub { color: var(--on-night-muted); }
+
+/* ---------- 캡션 ---------- */
+.cr-cap { padding-top: var(--space-6); }
+.cr-cap::before { content: ""; display: block; width: 24px; height: var(--hairline); background: currentColor; opacity: .5; margin-bottom: var(--space-3); }
+.cr-cap b { display: block; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .04em; margin-bottom: var(--space-2); }
+.cr-cap p { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+.is-night .cr-cap { color: var(--on-night-muted); }
+.is-night .cr-cap b { color: var(--on-night-muted); }
+.is-night .cr-cap p { color: var(--on-night-muted); }
+
+/* ========== 1. 컨셉 소개 (ConceptIntro) ========== */
+.cr-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: min(100svh, 820px); }
+.cr-intro__text { padding: var(--space-16) var(--space-12) var(--space-16) var(--space-16); display: flex; flex-direction: column; justify-content: center; }
+.cr-intro__eyebrow { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .08em; color: var(--ink-muted); margin: 0 0 var(--space-4); }
+.is-night .cr-intro__eyebrow { color: var(--on-night-muted); }
+.is-night .cr-intro__name { border-color: var(--on-night); }
+.cr-intro__ko { font-size: 16px; line-height: 24px; color: var(--ink-muted); margin: var(--space-4) 0 var(--space-6); }
+.is-night .cr-intro__ko { color: var(--on-night-muted); }
+/* Moodboard & Design Keyword: ConceptIntro와 같은 배치, 제목만 title-lg 크기 */
+.cr-intro--kw { min-height: 560px; }
+.cr-intro--kw .cr-intro__name { font-size: 28px; line-height: 36px; letter-spacing: -.01em; }
+.cr-intro--kw .cr-intro__media { min-height: 480px; }
+.cr-intro__name { font-size: 48px; line-height: 56px; font-weight: 700; letter-spacing: -.02em; margin: 0; padding-bottom: var(--space-6);
+  border-bottom: var(--hairline) solid var(--ink); }
+.cr-intro__one { font-size: 18px; line-height: 28px; font-weight: 600; margin: var(--space-6) 0 0; }
+.cr-intro__media { min-height: 560px; align-self: stretch; position: relative; }
+.cr-intro__media > img { position: absolute; inset: 0; }
+
+/* ========== 2. 샷 갤러리 (ShotGallery) ========== */
+.cr-gallery { display: grid; gap: var(--space-1); }
+.cr-gallery__groups { display: grid; column-gap: var(--space-1); }
+.cr-gallery__row { display: flex; gap: var(--space-1); }
+.cr-gallery__item { flex: var(--w, 1) 1 0; min-width: 0; }
+.cr-gallery__img { height: var(--h, 520px); }
+.cr-gallery--strip .cr-gallery__img { --h: 480px; }
+
+/* ========== 4. 키워드 디테일 (KeywordDetail) ========== */
+.cr-kd { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-12); }
+.cr-kd__idx { font-size: 14px; font-weight: 600; letter-spacing: .08em; color: var(--ink-muted); }
+.cr-kd__en { font-size: 28px; line-height: 36px; font-weight: 700; margin: var(--space-2) 0 0; }
+.cr-kd__ko { font-size: 16px; line-height: 24px; color: var(--ink-muted); margin: var(--space-1) 0 var(--space-6); padding-bottom: var(--space-6);
+  border-bottom: var(--hairline) solid var(--ink); }
+.cr-kd__link { list-style: none; padding: 0; margin: 0 0 var(--space-6); }
+.cr-kd__link li { font-size: 14px; line-height: 22px; padding: var(--space-2) 0; border-bottom: var(--hairline) solid var(--line); display: flex; gap: var(--space-4); }
+.cr-kd__link li span { width: 76px; flex: none; color: var(--ink-muted); }
+.cr-kd__shots { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-1); }
+.cr-kd__shots .cr-gallery__img { --h: 440px; }
+
+/* ========== 5. CMF ========== */
+.cr-cmf { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-12); }
+.cr-cmf__rows { display: grid; gap: var(--space-4); }
+.cr-cmf__row { display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr; gap: var(--space-1); min-height: 200px; }
+.cr-cmf__row > img { width: 100%; height: 200px; min-height: 100%; object-fit: cover; min-width: 0; }
+.cr-cmf__row--rev { grid-template-columns: 1fr 1fr 1fr 2.4fr; }
+.cr-cmf__row--rev .cr-sw { order: 4; }
+.cr-sw { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-6); background: var(--sw); color: var(--sw-ink); }
+.cr-sw dl { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 12px; line-height: 18px; letter-spacing: .02em; }
+.cr-sw dt { opacity: .75; }
+.cr-sw dd { margin: 0 0 var(--space-1); }
+.cr-sw { min-width: 0; overflow: hidden; }
+.cr-sw__name { flex: none; font-size: clamp(20px, 2.2vw, 36px); line-height: 1.15; font-weight: 700; letter-spacing: .02em; text-align: right; margin: 0; }
+.cr-sw--black { --sw: var(--cmf-matte-black); --sw-ink: var(--on-night); }
+.cr-sw--alu { --sw: var(--cmf-aluminum); --sw-ink: var(--ink); }
+.cr-sw--hanji { --sw: var(--cmf-hanji-ivory); --sw-ink: var(--ink); }
+
+/* ========== 6. 인터랙션 (Interaction) — 가운데 정렬 한 단 ========== */
+.cr-ix { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-12); align-items: center; }
+.cr-ix__panel { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cr-ix__stage { position: relative; width: 100%; height: 560px; }
+.cr-ix__stage canvas { position: relative; z-index: 1; }
+/* 불빛 번짐: 밝기(--level)만큼 전등 주변이 둥글게 밝아진다 */
+.cr-ix__halo { position: absolute; left: 50%; top: 44%; width: 520px; height: 520px; transform: translate(-50%, -50%) scale(calc(.6 + .4 * var(--level, 0)));
+  border-radius: 50%; background: radial-gradient(circle, rgba(242, 194, 122, .55) 0%, rgba(232, 178, 92, .22) 38%, rgba(232, 178, 92, 0) 70%);
+  opacity: var(--level, 0); pointer-events: none; z-index: 0; }
+.cr-ix__stage canvas { display: block; width: 100% !important; height: 100% !important; }
+.cr-ix__val { font-size: 64px; line-height: 64px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 0; }
+.cr-ix__unit { font-size: 14px; line-height: 20px; color: var(--on-night-muted); margin: var(--space-2) 0 0; }
+.cr-ix__bright { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: .02em; color: var(--on-night); margin: var(--space-4) 0 0; font-variant-numeric: tabular-nums; }
+.cr-ix__bright b { color: var(--glow); font-weight: 600; }
+.cr-ix__wait { display: block; font-size: 13px; color: var(--on-night-muted); min-height: 20px; margin-top: var(--space-1); }
+/* 게이지: 소리가 커질수록 붉은 구간이 넓어진다 (--v 0–100) */
+.cr-gauge { width: 100%; max-width: 448px; margin: var(--space-8) 0 var(--space-16); }
+.cr-gauge__ends { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; letter-spacing: .04em; color: var(--on-night-muted); margin-bottom: var(--space-4); }
+.cr-gauge__track { position: relative; }
+.cr-gauge__bar { height: 28px; border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--gauge-red) 0%, var(--gauge-orange) calc(var(--v, 0) * .6%), var(--glow) calc(var(--v, 0) * 1%), var(--glow) 100%); }
+.cr-gauge__pin { position: absolute; top: 0; bottom: 0; left: calc(var(--v, 0) * 1%); width: 3px; margin-left: -1.5px; background: var(--night-900); z-index: 2; }
+.cr-gauge__pin::before { content: ""; position: absolute; left: 50%; top: -14px; transform: translateX(-50%);
+  border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--on-night); }
+.cr-gauge__mk { position: absolute; top: 4.5px; width: 2px; height: 19px; margin-left: -1px; background: var(--on-night); opacity: .85; z-index: 1; }
+.cr-gauge__mk span { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: var(--on-night-muted); }
+.cr-steps { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-8); padding: 0; list-style: none; }
+.cr-steps li { font-size: 13px; padding: var(--space-1) var(--space-3); border: 1px solid var(--night-line); border-radius: var(--radius-sm); color: var(--on-night-muted);
+  transition: border-color var(--ui-fade), color var(--ui-fade), background var(--ui-fade); }
+.cr-steps li.on { border-color: var(--glow); color: var(--on-night); }
+.cr-steps li.on[data-s="conflict"] { border-color: var(--hong); background: var(--hong); }
+.cr-ix__note { font-size: 13px; line-height: 20px; color: var(--on-night-muted); margin: var(--space-4) 0 0; }
+/* 3D가 안 뜰 때 보이는 평면 전등 */
+.cr-lamp { position: absolute; inset: 0; display: grid; place-items: center; }
+.cr-lamp[hidden] { display: none; }
+.cr-lamp__shade { width: 120px; height: 190px; border: 3px solid var(--cmf-matte-black); border-top-width: 6px; border-bottom-width: 6px;
+  background: var(--cmf-hanji-ivory); opacity: calc(.2 + .8 * var(--level, 0)); transform: scale(calc(.55 + .45 * var(--level, 0))); transform-origin: top center; }
+
+/* ========== 상단바 (TopNav) ========== */
+.cr-nav { position: sticky; top: 0; z-index: 10; background: var(--hanji-100); }
+.cr-nav__in { max-width: var(--container-max); margin: 0 auto; height: var(--nav-height); padding: 0 var(--space-16);
+  display: flex; align-items: center; justify-content: space-between; }
+.cr-nav__brand { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.cr-nav__tabs { display: flex; gap: var(--nav-gap); margin: 0; padding: 0; list-style: none; }
+.cr-nav__tabs a { font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: .02em; color: var(--ink-muted); text-decoration: none;
+  transition: color var(--ui-fade); }
+.cr-nav__tabs a:hover { color: var(--ink); }
+.cr-nav__tabs a[aria-current="page"] { color: var(--ink); font-weight: 500; }
+.cr-nav__tabs a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+
+/* ========== 현재 화면 이름 (왼쪽 아래 고정) ========== */
+.cr-pagelabel { position: fixed; left: var(--space-16); bottom: var(--space-8); z-index: 10; margin: 0;
+  font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .06em; color: var(--ink-muted); transition: color var(--ui-fade); }
+.cr-pagelabel.on-night { color: var(--on-night-muted); }
+
+/* ========== 스크롤 이동: 상단바 탭 → 섹션 ========== */
+html { scroll-behavior: smooth; }
+.cr-anchor { scroll-margin-top: var(--nav-height); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ========== 디자인 계기 (Background) — 레퍼런스 4의 01 DB12 S 배치 ========== */
+.cr-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 640px; }
+.cr-story__text { padding: var(--space-24) var(--space-12) var(--space-24) var(--space-12); }
+.cr-story__head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-6); align-items: start; }
+.cr-story__title { font-size: 28px; line-height: 36px; font-weight: 700; margin: 0; padding: var(--space-2) 0 var(--space-6); border-bottom: var(--hairline) solid var(--ink); }
+.cr-story__title em { font-style: normal; color: var(--ink-muted); font-weight: 600; }
+.cr-story .cr-body { font-size: 15px; line-height: 26px; }
+.cr-story__media { align-self: center; height: 560px; }
+
+/* ========== 판단 로직 표 (LogicTable) — 레퍼런스 DB12 CORE / S 비교표 형식 ========== */
+.cr-logic { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-12); align-items: center; }
+.cr-lt { width: 100%; border-collapse: separate; border-spacing: 0 var(--space-4); table-layout: fixed; }
+.cr-lt thead th { vertical-align: bottom; text-align: left; font-weight: 400; padding: 0 var(--space-4) var(--space-4);
+  border-bottom: var(--hairline) solid var(--ink-muted); }
+.cr-lt thead th:first-child { width: 22%; border-bottom-color: var(--ink-muted); }
+.cr-lt thead th + th { border-left: var(--hairline) solid var(--line); }
+.cr-lt__state { display: block; font-size: 15px; line-height: 20px; color: var(--ink); }
+.cr-lt__state b { font-weight: 700; }
+.cr-lt tbody th, .cr-lt tbody td { background: var(--hanji-200); padding: var(--space-3) var(--space-4); font-size: 14px; line-height: 20px; vertical-align: middle; }
+.cr-lt tbody th { text-align: left; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: .04em; color: var(--ink-muted); }
+.cr-lt tbody th span { display: block; font-weight: 400; letter-spacing: 0; margin-top: 2px; }
+.cr-lt tbody th, .cr-lt thead th:first-child { border-right: var(--hairline) solid var(--line); }
+.cr-lt tbody td { color: var(--ink); }
+
+
+/* ========== 디자인 가이드라인 (Guidelines) — 레퍼런스 Nexera 타이포·컬러 페이지 ========== */
+.cr-guide { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--space-16) var(--space-24); }
+.cr-guide__bar { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: var(--space-16); align-items: center; height: 56px;
+  font-size: 11px; line-height: 16px; letter-spacing: .02em; color: var(--ink-muted); border-bottom: var(--hairline) solid var(--line); }
+.cr-guide__bar span:last-child { justify-self: end; }
+.cr-guide__lead { font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: -.01em; text-transform: uppercase; margin: var(--space-12) 0 var(--space-24); max-width: 1000px; }
+.cr-guide__lead em { font-style: normal; color: var(--line); }
+.cr-guide__lead small { display: block; font-size: 20px; line-height: 30px; text-transform: none; color: var(--ink-muted); margin-top: var(--space-4); }
+.cr-guide__row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); padding: var(--space-8) 0 var(--space-12);
+  border-top: var(--hairline) solid var(--line); }
+.cr-guide__label b { display: block; font-size: 13px; line-height: 18px; font-weight: 500; }
+.cr-guide__label span { display: block; font-size: 12px; line-height: 18px; color: var(--ink-muted); }
+.cr-guide__display { font-size: 128px; line-height: 1.05; font-weight: 700; letter-spacing: -.03em; margin: 0; }
+.cr-guide__title { font-size: 28px; line-height: 36px; font-weight: 700; margin: 0; max-width: 640px; }
+.cr-guide__body { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-8); }
+.cr-guide__body p { margin: 0; font-size: 14px; line-height: 22px; }
+.cr-guide__glyphs { font-size: 12px; line-height: 20px; color: var(--ink-muted); text-align: right; letter-spacing: .04em; }
+.cr-guide__eyebrow { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .08em; margin: 0; }
+.cr-guide__colors { display: grid; grid-template-columns: 2.6fr repeat(6, 1fr); gap: var(--space-3); height: 360px; margin-top: var(--space-16); }
+.cr-chip { border-radius: var(--radius-md); padding: var(--space-3); display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--c); color: var(--t); font-size: 11px; line-height: 14px; }
+.cr-chip b { display: block; font-size: 15px; line-height: 20px; font-weight: 500; margin-bottom: 2px; }
+.cr-chip i { font-style: normal; display: block; opacity: .8; }
+.cr-chip small { display: block; font-size: 10px; line-height: 13px; opacity: .7; margin-top: 4px; }
+.cr-chip--grad { background: linear-gradient(90deg, var(--night-900) 0%, var(--gauge-red) 55%, var(--gauge-orange) 78%, var(--glow) 100%); color: var(--on-night); justify-content: flex-end; }
+.cr-chip--line { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ========== 7. QR 카드 ========== */
+.cr-qr { display: flex; gap: var(--space-6); align-items: center; }
+.cr-qr__code { width: 120px; height: 120px; flex: none; background: var(--hanji-100); border: 8px solid var(--hanji-100); outline: 1px solid var(--line);
+  display: grid; place-items: center; font-size: 11px; color: var(--ink-muted); text-align: center; }
+.cr-qr__code img { width: 100%; height: 100%; }
+.cr-qr b { display: block; font-size: 16px; font-weight: 600; margin-bottom: var(--space-1); }
+.cr-qr p { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+.is-night .cr-qr p { color: var(--on-night-muted); }
+
+/* ========== 반응형: 태블릿 (768–1023) ========== */
+@container screen (max-width: 1023px) {
+  .cr-inner { padding: var(--space-16) var(--space-12); }
+  .cr-intro__text { padding: var(--space-12) var(--space-8) var(--space-12) var(--space-12); }
+  .cr-kd, .cr-cmf, .cr-logic, .cr-ix { grid-template-columns: 1fr; }
+    .cr-nav__in { padding: 0 var(--space-12); }
+  .cr-nav__tabs { gap: var(--space-12); }
+}
+
+/* ========== 반응형: 모바일 (767px 이하) ========== */
+@container screen (max-width: 767px) {
+  .cr-inner { padding: var(--space-12) 20px; }
+  .cr-credit { margin-bottom: var(--space-6); }
+  .cr-title { font-size: 22px; line-height: 30px; }
+  .cr-body { font-size: 15px; line-height: 26px; }
+
+  .cr-intro { grid-template-columns: 1fr; min-height: 0; }
+  .cr-intro__media { order: -1; min-height: 0; height: 420px; }
+  .cr-intro__text { padding: var(--space-8) 20px var(--space-12); }
+  .cr-intro__name { font-size: 32px; line-height: 40px; }
+
+  /* 갤러리: 그룹은 세로로 쌓고, 사진은 옆으로 넘기는 캐러셀 */
+  .cr-gallery__groups { grid-template-columns: 1fr !important; row-gap: var(--space-12); }
+  .cr-gallery__row { overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
+  .cr-gallery__item { flex: 0 0 78%; scroll-snap-align: start; }
+  .cr-gallery__img, .cr-gallery--strip .cr-gallery__img { --h: 420px; }
+
+  .cr-intro--kw .cr-intro__name { font-size: 22px; line-height: 30px; }
+  .cr-story { grid-template-columns: 1fr; min-height: 0; }
+  .cr-story__media { order: -1; height: 360px; }
+  .cr-story__text { padding: var(--space-8) 20px var(--space-12); }
+  .cr-story__head { grid-template-columns: 1fr; }
+    .cr-story__title { font-size: 22px; line-height: 30px; }
+  .cr-lt-wrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+  .cr-lt { min-width: 560px; }
+  .cr-intro--kw .cr-intro__media { min-height: 0; height: 320px; }
+
+  .cr-kd__shots { grid-template-columns: 1fr; row-gap: var(--space-12); }
+  .cr-kd__shots .cr-gallery__img { --h: 300px; }
+
+  .cr-cmf__row, .cr-cmf__row--rev { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto 110px; min-height: 0; }
+  .cr-cmf__row > img { height: 110px; min-height: 0; }
+  .cr-cmf__row .cr-sw, .cr-cmf__row--rev .cr-sw { grid-column: 1 / -1; order: 0; padding: var(--space-4); }
+  .cr-sw__name { font-size: 24px; line-height: 30px; }
+
+  .cr-ix { grid-template-columns: 1fr; gap: var(--space-6); }
+  .cr-ix__stage { height: 360px; }
+  .cr-ix__halo { width: 340px; height: 340px; }
+  .cr-ix__val { font-size: 48px; line-height: 48px; }
+  .cr-nav__in { padding: 0 20px; height: 56px; }
+  .cr-nav__brand { font-size: 14px; }
+  .cr-nav__tabs { gap: var(--space-4); }
+  .cr-nav__tabs a { font-size: 13px; }
+  .cr-pagelabel { left: 20px; bottom: var(--space-4); font-size: 12px; }
+  .cr-guide { padding: 0 20px var(--space-12); }
+  .cr-guide__bar { grid-template-columns: 1fr auto; row-gap: 0; }
+  .cr-guide__bar span:nth-child(2) { display: none; }
+  .cr-guide__lead { font-size: 24px; line-height: 32px; margin: var(--space-8) 0 var(--space-12); }
+  .cr-guide__lead small { font-size: 15px; line-height: 24px; }
+  .cr-guide__row { grid-template-columns: 1fr; gap: var(--space-4); }
+  .cr-guide__display { font-size: 64px; }
+  .cr-guide__title { font-size: 22px; line-height: 30px; }
+  .cr-guide__body { grid-template-columns: 1fr; }
+  .cr-guide__glyphs { text-align: left; }
+  .cr-guide__colors { grid-template-columns: repeat(3, 1fr); height: auto; grid-auto-rows: 150px; }
+  .cr-chip--grad { grid-column: 1 / -1; }
+
+  .cr-qr { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Design Keyword: 키워드 3개(왼쪽) + 무드보드 2×2(오른쪽), 한 화면 ---------- */
+.cr-kw { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-12); align-items: center;
+  max-width: var(--container-max); margin: 0 auto; padding: var(--space-16) var(--space-16); min-height: 100vh; min-height: 100svh; box-sizing: border-box; }
+.cr-kw__list { display: flex; flex-direction: column; }
+.cr-kw__list .cr-intro__eyebrow { margin-bottom: var(--space-6); }
+.cr-kw__item { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--space-4); padding: var(--space-6) 0; border-top: var(--hairline) solid var(--night-line); }
+.cr-kw__item:last-child { border-bottom: var(--hairline) solid var(--night-line); }
+.cr-kw__no { font-size: 13px; line-height: 28px; font-weight: 500; color: var(--glow); font-variant-numeric: tabular-nums; }
+.cr-kw__name { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 var(--space-2); color: var(--on-night); }
+.cr-kw__name small { display: inline-block; margin-left: var(--space-2); font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--on-night-muted); }
+.cr-kw__desc { font-size: 14px; line-height: 23px; margin: 0 0 var(--space-3); color: var(--on-night); }
+.cr-kw__meta { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: 2px; margin: 0; font-size: 12px; line-height: 18px; color: var(--on-night-muted); }
+.cr-kw__meta dt { color: var(--glow-soft); }
+.cr-kw__meta dd { margin: 0; }
+.cr-kw__grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--space-1); height: min(720px, calc(100svh - 2 * var(--space-16))); min-height: 520px; }
+.cr-kw__grid img { width: 100%; height: 100%; object-fit: cover; display: block; min-width: 0; min-height: 0; }
+@container screen (max-width: 1023px) {
+  .cr-kw { padding: var(--space-12) var(--space-8); gap: var(--space-8); }
+}
+@container screen (max-width: 767px) {
+  .cr-kw { grid-template-columns: 1fr; padding: var(--space-12) 20px; min-height: 0; }
+  .cr-kw__grid { order: -1; height: auto; min-height: 0; grid-template-rows: none; }
+  .cr-kw__grid img { aspect-ratio: 4 / 5; height: auto; }
+  .cr-kw__name { font-size: 20px; }
+  .cr-kw__name small { display: block; margin: 2px 0 0; }
+}
+
+/* ---------- Dimensions: 치수 도면 ---------- */
+.cr-dims { padding-top: var(--space-16); padding-bottom: var(--space-16); }
+.cr-dims__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-12); align-items: end; padding-bottom: var(--space-8); border-bottom: var(--hairline) solid var(--ink); }
+.cr-dims__title { font-size: 28px; line-height: 36px; font-weight: 700; margin: var(--space-2) 0 var(--space-2); }
+.cr-dims__spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin: 0; }
+.cr-dims__spec dt { font-size: 12px; line-height: 18px; color: var(--ink-muted); }
+.cr-dims__spec dd { margin: var(--space-1) 0 0; font-size: 15px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cr-dims__fig { margin: var(--space-8) 0 0; }
+.cr-dw { display: block; width: 100%; height: auto; font-family: inherit; }
+.cr-dw path:not(.x) { stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
+.cr-dw .dw-alu { fill: var(--cmf-aluminum); }
+.cr-dw .dw-blk { fill: var(--cmf-matte-black); }
+.cr-dw .dw-hj { fill: var(--cmf-hanji-ivory); }
+.cr-dw .dw-dim line { stroke: var(--ink-muted); stroke-width: .6; }
+.cr-dw .dw-dim .dw-ext { stroke-width: .4; stroke-dasharray: 2 2; }
+.cr-dw .dw-dim .dw-tick { stroke: var(--ink); stroke-width: .9; }
+.cr-dw text { font-size: 10px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.cr-dw .dw-lab { font-size: 10px; letter-spacing: .08em; fill: var(--ink-muted); }
+@container screen (max-width: 1023px) {
+  .cr-dims__head { grid-template-columns: 1fr; gap: var(--space-6); }
+}
+@container screen (max-width: 767px) {
+  .cr-dims__spec { grid-template-columns: 1fr 1fr; }
+  .cr-dims__fig { overflow-x: auto; }
+  .cr-dw { width: 760px; max-width: none; }
+}
+.cr-dw .dw-line { fill: none; stroke-width: 1.4; }
+
+/* Guidelines: 간격 토큰 */
+.cr-guide__row--sp { margin-top: var(--space-16); }
+.cr-sps { display: grid; }
+.cr-sp { display: grid; grid-template-columns: 88px 56px 136px minmax(0, 1fr); align-items: center; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: var(--hairline) solid var(--line); font-size: 13px; line-height: 20px; }
+.cr-sp__name { font-weight: 500; }
+.cr-sp__val { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.cr-sp__bar { display: block; height: 16px; background: var(--glow); }
+.cr-sp__use { color: var(--ink-muted); }
+@container screen (max-width: 767px) {
+  .cr-sp { grid-template-columns: 72px 48px minmax(0, 1fr); }
+  .cr-sp__use { grid-column: 1 / -1; font-size: 12px; }
+}
+
+html { scroll-padding-top: 72px; }
+body { overflow-x: clip; }
+.cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
+.cr-shots__tab { appearance: none; background: none; border: 0; padding: var(--space-2) 0 var(--space-3); min-height: 44px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .08em; color: var(--on-night-muted); cursor: pointer; position: relative; transition: color var(--ui-fade, 240ms); }
+.cr-shots__tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--underline-active, 2px); background: var(--glow); transform: scaleX(0); transform-origin: left; transition: transform var(--ui-fade, 240ms); }
+.cr-shots__tab[aria-selected="true"] { color: var(--on-night); }
+.cr-shots__tab[aria-selected="true"]::after { transform: none; }
+.cr-shots__tab:hover { color: var(--on-night); }
+.cr-shots__tab:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+[role=tabpanel][hidden] { display: none; }
+[role=tabpanel] .cr-gallery__item { flex: 1 1 0; cursor: zoom-in; transition: flex-grow 420ms cubic-bezier(.2,.7,.2,1); }
+#panel-s .cr-gallery__item.is-open { flex-grow: 2.6; cursor: zoom-out; }
+#panel-r .cr-gallery__item.is-open { flex-grow: 3; cursor: zoom-out; }
+[role=tabpanel] .cr-gallery__item:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+[role=tabpanel] .cr-gallery__img img { transition: object-position 420ms; }
+[role=tabpanel] .cr-gallery__item.is-open .cr-gallery__img img { object-position: 50% 50% !important; }
+@container screen (max-width: 767px) { .cr-gallery__row { scroll-padding-inline: 20px; } }
+#panel-r, #panel-s { animation: crfade var(--ui-fade, 240ms) ease-out; }
+@keyframes crfade { from { opacity: 0; } to { opacity: 1; } }
+.cr-navwrap { position: sticky; top: 0; z-index: 10; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="cr-screen cr-navwrap"><nav class="cr-nav" aria-label="주요 화면"><div class="cr-nav__in">
+  <a class="cr-nav__brand" href="#concept">마주초롱등</a>
+  <ul class="cr-nav__tabs">
+    <li><a href="#concept" aria-current="page">Concept</a></li>
+    <li><a href="#rendering">Rendering</a></li>
+    <li><a href="#interaction">Interaction</a></li>
+  </ul>
+</div></nav></div>
+<main>
+<section class="cr-screen" id="concept" data-tab="concept" data-label="Concept">
+  <div class="cr-intro">
+    <div class="cr-intro__text">
+      <h1 class="cr-intro__name">마주초롱등</h1>
+      <p class="cr-meta">Sound-reactive table lamp</p>
+      <p class="cr-body">대화가 이어질 때만 빛이 나고, 언성이 높아지면 꺼지는 청사초롱 모티브의 소통 유도형 전등.</p>
+      <p class="cr-body">말의 무게를 가볍게 여기고 소통이 부재한 현대 사회의 문제를 조명이라는 매개체로 환기하고, 서로를 존중하는 대화의 중요성을 일깨운다.</p>
+      <p class="cr-intro__one">서로 마주할 때 비로소 밝아지는 빛</p>
+    </div>
+    <div class="cr-intro__media"><img src="img/render-03-window.jpg" style="object-position:50% 85%" alt="창가 책상 위에 불 켜진 마주초롱등"></div>
+  </div>
+</section>
+<section class="cr-screen" data-tab="concept" data-label="Background">
+  <div class="cr-story">
+    <div class="cr-story__text">
+      <p class="cr-credit">Background</p>
+      <div class="cr-story__head">
+        <div>
+          <h2 class="cr-story__title">디자인 계기</h2>
+          <p class="cr-meta">문제 인식</p>
+          <p class="cr-body">과거에는 가로등이 없어 초롱불에 의지해 어두운 밤길을 걸었다. 빛이 귀했던 만큼, 초롱불은 어둠 속에서 길을 밝히는 소중한 존재였다.</p>
+          <p class="cr-body">반면 오늘날은 밤에도 언제나 밝은 환경 속에서 살아가며, 말 역시 언제든 쉽게 꺼낼 수 있다고 생각한다.</p>
+          <p class="cr-body">그 결과 말의 무게와 가치를 가볍게 여기고, 정작 필요한 대화는 미루거나 소통의 기회를 놓치곤 한다.</p>
+          <p class="cr-body">그래서 빛을 대화의 결과로 만들었다. 서로의 말이 오가는동안 빛이 서서히 밝아지고, 언성이 높아지면 빛을 거둔다.</p>
+        </div>
+      </div>
+    </div>
+    <div class="cr-story__media"><img src="img/bg-lantern-path.jpg" alt="청사초롱이 줄지어 걸린 해 질 녘 돌담길"></div>
+  </div>
+</section>
+<section class="cr-screen is-night" data-tab="concept" data-label="Moodboard">
+  <div class="cr-kw">
+    <div class="cr-kw__list">
+      <p class="cr-intro__eyebrow">Moodboard &amp; Design Keyword</p>
+      <article class="cr-kw__item">
+        <span class="cr-kw__no">01</span>
+        <div>
+          <h2 class="cr-kw__name">Emotional Comfort <small>정서적 편안함</small></h2>
+        </div>
+      </article>
+      <article class="cr-kw__item">
+        <span class="cr-kw__no">02</span>
+        <div>
+          <h2 class="cr-kw__name">Everyday Harmony <small>일상 속 자연스러운 조화</small></h2>
+        </div>
+      </article>
+      <article class="cr-kw__item">
+        <span class="cr-kw__no">03</span>
+        <div>
+          <h2 class="cr-kw__name">Traditional Form Reinterpretation <small>전통 형태의 현대적 재해석</small></h2>
+        </div>
+      </article>
+    </div>
+    <div class="cr-kw__grid">
+      <img src="img/mood-hanok-window.jpg" alt="노을빛이 드는 한옥 창호 문살">
+      <img src="img/mood-wood-bench.jpg" alt="나무 벤치에 앉은 사람과 따뜻한 오후 빛">
+      <img src="img/mood-plaster-stool.jpg" alt="미장 벽 앞의 나무 좌대">
+      <img src="img/mood-hanji-lamp.jpg" alt="나무 살대와 한지로 만든 스탠드 조명">
+    </div>
+  </div>
+</section>
+<section class="cr-screen" data-tab="concept" data-label="Keyword 01">
+  <div class="cr-inner">
+    <div class="cr-kd">
+      <div>
+        <div class="cr-kd__idx">KEYWORD 01</div>
+        <h2 class="cr-kd__en">Emotional Comfort</h2>
+        <p class="cr-kd__ko">정서적 편안함</p>
+        <ul class="cr-kd__link">
+          <li><span>이어진 요소</span>원통형 한지 갓, 따뜻한 색온도의 조명</li>
+          <li><span>디자인 요소</span>따뜻한 한지 재질의 갓형 전등</li>
+        </ul>
+        <p class="cr-body">부드럽고 따뜻한 빛으로 편안한 분위기를 만든다. 대화에 대한 심리적 부담을 낮추고, 자연스럽게 마음을 열 수 있는 환경을 만든다.</p>
+      </div>
+      <div class="cr-kd__shots">
+        <figure style="margin:0"><div class="cr-gallery__img"><img src="img/detail-hanji-shade.jpg" alt="불 켜진 한지 갓 클로즈업"></div>
+          <figcaption class="cr-cap"><b>1. HANJI SHADE</b><p>한지를 한 번 거쳐 퍼지는 은은한 빛</p></figcaption></figure>
+        <figure style="margin:0"><div class="cr-gallery__img"><img src="img/render-05-light-beam.jpg" alt="빛줄기 아래 놓인 전등"></div>
+          <figcaption class="cr-cap"><b>2. WARM LIGHT</b><p>눈이 편안한 따뜻한 온도의 색</p></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cr-screen" data-tab="concept" data-label="Keyword 02">
+  <div class="cr-inner">
+    <div class="cr-kd">
+      <div>
+        <div class="cr-kd__idx">KEYWORD 02</div>
+        <h2 class="cr-kd__en">Everyday Harmony</h2>
+        <p class="cr-kd__ko">일상 속 자연스러운 조화</p>
+        <ul class="cr-kd__link">
+          <li><span>이어진 요소</span>검정 프레임과 알루미늄 프로파일의 조화</li>
+          <li><span>디자인 요소</span>검정 프레임과 한지의 조화</li>
+        </ul>
+        <p class="cr-body">특별한 상황을 위한 조명보다, 일상 공간에 자연스럽게 스며드는 오브제로 기능한다. 캐주얼하고 깔끔한 디자인을 지향한다.</p>
+      </div>
+      <div class="cr-kd__shots">
+        <figure style="margin:0"><div class="cr-gallery__img"><img src="img/detail-base-corner.jpg" alt="베이스 모서리의 검정 결합부와 알루미늄"></div>
+          <figcaption class="cr-cap"><b>1. BLACK &amp; ALUMINUM</b><p>단단한 검정과 금속이 만드는 심플한 인상</p></figcaption></figure>
+        <figure style="margin:0"><div class="cr-gallery__img"><img src="img/render-03-window.jpg" alt="창가 책상 위에 놓인 전등"></div>
+          <figcaption class="cr-cap"><b>2. EVERYDAY SPACE</b><p>책상·창가에 자연스럽게 놓이는 크기</p></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cr-screen" data-tab="concept" data-label="Keyword 03">
+  <div class="cr-inner">
+    <div class="cr-kd">
+      <div>
+        <div class="cr-kd__idx">KEYWORD 03</div>
+        <h2 class="cr-kd__en">Traditional Form Reinterpretation</h2>
+        <p class="cr-kd__ko">전통 형태의 현대적 재해석</p>
+        <ul class="cr-kd__link">
+          <li><span>이어진 요소</span>청사초롱의 원통 갓과 살대, 매달린 구조</li>
+          <li><span>디자인 요소</span>기둥과 가로 암이 갓을 매다는 ㄷ자 실루엣</li>
+        </ul>
+        <p class="cr-body">청사초롱을 들고 소중한 사람을 찾아가던 모습에서 착안했다. 원통형 갓과 살대, 손에 들린 듯 매달린 구조 같은 전통 초롱의 형태를 알루미늄 프로파일과 3D 프린팅 결합부로 현대적으로 다시 풀어냈다.</p>
+      </div>
+      <div class="cr-kd__shots">
+        <figure style="margin:0"><div class="cr-gallery__img"><img src="img/detail-top-joint.jpg" alt="갓을 매다는 상단 행거와 결합부"></div>
+          <figcaption class="cr-cap"><b>1. HANGER</b><p>초롱을 든 손처럼 갓을 매다는 행거</p></figcaption></figure>
+        <figure style="margin:0"><div class="cr-gallery__img"><img src="img/render-02-white-plinth.jpg" alt="흰 좌대 위 전등의 옆모습"></div>
+          <figcaption class="cr-cap"><b>2. SILHOUETTE</b><p>기둥과 암이 만드는 ㄷ자 실루엣</p></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cr-screen" data-tab="concept" data-label="CMF">
+  <div class="cr-inner">
+    <p class="cr-credit">Colour, Material &amp; Finish</p>
+    <div class="cr-cmf">
+      <div>
+        <h2 class="cr-title">CMF STRATEGY</h2>
+        <h3 class="cr-sub">COLOUR</h3>
+        <p class="cr-body">매트 블랙 결합부와 유광 알루미늄의 회색으로 큰 뼈대를 만들고, 한지의 밝고 따뜻한 아이보리를 포인트로 사용했다.</p>
+        <h3 class="cr-sub">MATERIAL &amp; FINISH</h3>
+        <p class="cr-body">무광의 부드러운 플라스틱, 빛을 반사하는 유광 금속, 섬유 결이 살아 있는 한지. 세 질감의 조화가 일상 공간에 자연스럽게 스며든다.</p>
+      </div>
+      <div class="cr-cmf__rows">
+        <div class="cr-cmf__row">
+          <div class="cr-sw cr-sw--black"><dl><dt>COLOR</dt><dd>#232323</dd><dt>MATERIAL</dt><dd>PLA (3D printing)</dd><dt>FINISH</dt><dd>Matte paint</dd></dl><p class="cr-sw__name">MATTE<br>BLACK</p></div>
+          <img src="img/detail-top-joint.jpg" alt="검정 결합부 클로즈업">
+          <img src="img/detail-base-corner.jpg" alt="베이스 코너캡">
+          <img src="img/cmf-black-joint.jpg" alt="무광 블랙 상단 코너 결합부">
+        </div>
+        <div class="cr-cmf__row cr-cmf__row--rev">
+          <div class="cr-sw cr-sw--alu"><dl><dt>COLOR</dt><dd>#C9CDD2</dd><dt>MATERIAL</dt><dd>Aluminum 2020 · 1.5t</dd><dt>FINISH</dt><dd>Gloss</dd></dl><p class="cr-sw__name">GLOSS<br>ALUMINUM</p></div>
+          <img src="img/detail-aluminum-plate.jpg" alt="알루미늄 상판">
+          <img src="img/cmf-alu-profile.jpg" alt="유광 알루미늄 프로파일">
+          <img src="img/cmf-alu-reflection.jpg" alt="유광 상판에 비친 한지 불빛">
+        </div>
+        <div class="cr-cmf__row">
+          <div class="cr-sw cr-sw--hanji"><dl><dt>COLOR</dt><dd>#EFE4CC</dd><dt>MATERIAL</dt><dd>Hanji</dd><dt>FINISH</dt><dd>Natural, uncoated</dd></dl><p class="cr-sw__name">HANJI<br>IVORY</p></div>
+          <img src="img/detail-hanji-shade.jpg" alt="한지 갓">
+          <img src="img/cmf-hanji-fiber.jpg" alt="불 켜진 한지의 섬유 결">
+          <img src="img/cmf-hanji-wall.jpg" alt="한지 질감의 벽">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cr-screen is-night" id="rendering" data-tab="rendering" data-label="Rendering">
+  <div class="cr-inner">
+    <div class="cr-shots__tabs" role="tablist" aria-label="렌더링과 시나리오">
+      <button class="cr-shots__tab" role="tab" id="tab-r" aria-controls="panel-r" aria-selected="true">RENDERING</button>
+      <button class="cr-shots__tab" role="tab" id="tab-s" aria-controls="panel-s" aria-selected="false" tabindex="-1">SCENARIO</button>
+    </div>
+    <div class="cr-gallery__row" role="tabpanel" id="panel-r" aria-labelledby="tab-r"><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-01-pedestal.jpg" style="object-position:50% 50%" alt="나무 좌대 위의 전등"></div><figcaption class="cr-cap"><b>1. GALLERY</b><p>콘크리트 벽 앞, 나무 좌대 위</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-02-white-plinth.jpg" style="object-position:50% 50%" alt="흰 좌대 위의 전등"></div><figcaption class="cr-cap"><b>2. WHITE PLINTH</b><p>흰 좌대 위, 부드러운 자연광</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-03-window.jpg" style="object-position:60% 50%" alt="창가 책상 위의 전등"></div><figcaption class="cr-cap"><b>3. WINDOW DESK</b><p>창가 책상, 오후의 빛</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-04-wood-wall.jpg" style="object-position:50% 50%" alt="나무 벽 앞 선반 위의 전등"></div><figcaption class="cr-cap"><b>4. WOOD WALL</b><p>나무 벽 앞, 저녁의 실내</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-05-light-beam.jpg" style="object-position:80% 50%" alt="빛줄기 아래 흰 좌대 위의 전등"></div><figcaption class="cr-cap"><b>5. LIGHT BEAM</b><p>창으로 드는 빛줄기 아래</p></figcaption></figure></div>
+    <div class="cr-gallery__row" role="tabpanel" id="panel-s" aria-labelledby="tab-s" hidden><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/sc-01-harmony.jpg" style="object-position:15% 50%" alt="마주 앉아 웃으며 대화하는 두 사람과 밝게 켜진 전등"></div><figcaption class="cr-cap"><b>1. Harmony</b><p>대화가 이어지면 빛이 밝아진다</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/sc-02-discord.jpg" style="object-position:15% 50%" alt="서로 등을 돌린 두 사람과 어두워진 전등"></div><figcaption class="cr-cap"><b>2. Discord</b><p>말다툼이 되면 빛을 거둔다</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/sc-03-ambient.jpg" style="object-position:15% 50%" alt="책을 읽으며 이야기하는 두 사람과 은은한 전등"></div><figcaption class="cr-cap"><b>3. Ambient</b><p>공간을 은은하게 채우는 빛</p></figcaption></figure></div>
+  </div>
+</section>
+<section class="cr-screen is-night" data-tab="rendering" data-label="Interaction shot">
+  <div class="cr-inner">
+    <div class="cr-cat"><span>RENDERING</span></div>
+    <p class="cr-cat__sub">Interaction shot</p>
+    <div class="cr-gallery__row">
+      <figure class="cr-gallery__item" style="--w:0.85;margin:0"><div class="cr-gallery__img" style="--h:600px"><img src="img/ix-01-window-touch.jpg" alt="창가에 앉아 전등 상판을 손가락으로 짚는 사람"></div>
+        <figcaption class="cr-cap"><b>1. Touch</b><p>창가에서 상판을 가볍게 짚는 손</p></figcaption></figure>
+      <figure class="cr-gallery__item" style="--w:1.25;margin:0"><div class="cr-gallery__img" style="--h:600px"><img src="img/ix-02-hold-frame.jpg" alt="프레임을 잡고 불빛을 내려다보는 사람"></div>
+        <figcaption class="cr-cap"><b>2. Hold</b><p>프레임을 잡고 불빛을 내려다본다</p></figcaption></figure>
+      <figure class="cr-gallery__item" style="--w:1.3;margin:0"><div class="cr-gallery__img" style="--h:600px"><img src="img/ix-03-carry.jpg" alt="두 손으로 전등을 들고 있는 사람"></div>
+        <figcaption class="cr-cap"><b>3. Carry</b><p>두 손에 들리는 크기</p></figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="cr-screen" data-tab="rendering" data-label="Dimensions">
+  <div class="cr-inner cr-dims">
+    <div class="cr-dims__head">
+      <div>
+        <p class="cr-credit">Dimensions</p>
+        <h2 class="cr-dims__title">치수 도면</h2>
+        <p class="cr-meta">단위 mm · 렌더 모델 기준</p>
+      </div>
+      <dl class="cr-dims__spec">
+        <div><dt>전체</dt><dd>226 × 186 × 354</dd></div>
+        <div><dt>갓</dt><dd>Ø121 × 200</dd></div>
+        <div><dt>베이스</dt><dd>226 × 186 × 41.5</dd></div>
+        <div><dt>프레임</dt><dd>2020 알루미늄 프로파일</dd></div>
+      </dl>
+    </div>
+    <figure class="cr-dims__fig">
+      <svg class="cr-dw" viewBox="-70 -410 1079 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="마주초롱등 정면·측면·평면 치수 도면, 단위 mm"><g class="dw-view"><path class="dw-blk" fill-rule="evenodd" d="M31.0,-0.0 L31.2,-41.8 L195.5,-41.5 L195.2,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M23.0,-20.0 L23.2,-40.2 L203.5,-40.0 L203.2,-19.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M23.0,-0.0 L23.2,-20.2 L203.5,-20.0 L203.2,0.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M0.0,0.2 L-0.2,-41.5 L31.2,-41.8 L31.5,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M195.2,0.2 L195.0,-41.5 L227.2,-41.5 L227.2,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M120.8,-100.8 L120.5,-296.5 L123.8,-296.8 L124.0,-101.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M157.5,-101.0 L157.2,-296.8 L161.5,-297.0 L161.8,-101.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M83.0,-101.0 L82.8,-296.8 L87.0,-297.0 L87.2,-101.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M0.0,0.2 L-0.2,-41.5 L3.0,-41.8 L3.2,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M174.2,-101.5 L174.0,-297.2 L176.2,-297.5 L176.5,-101.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M68.2,-101.5 L68.0,-297.2 L70.2,-297.5 L70.5,-101.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M3.0,-330.0 L3.2,-350.2 L183.5,-350.0 L183.2,-329.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M3.2,-9.8 L3.0,-330.0 L23.2,-330.2 L23.5,-10.0Z"/><path class="dw-alu" fill-rule="evenodd" d="M183.5,-330.0 L183.5,-350.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M181.5,-330.0 L181.2,-350.5 L183.5,-350.8 L183.8,-330.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M110.0,-297.2 L109.8,-354.0 L134.5,-354.2 L134.8,-297.5Z"/><path class="dw-alu" fill-rule="evenodd" d="M181.5,-327.8 L181.2,-352.8 L186.5,-353.0 L186.8,-328.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M171.2,-326.5 L171.0,-353.2 L186.5,-353.5 L186.8,-326.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M26.5,-294.8 L26.5,-327.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M0.0,-294.8 L-0.2,-353.2 L43.2,-353.5 L43.5,-326.8 L26.8,-326.2 L26.8,-295.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M0.0,-40.8 L-0.2,-81.0 L26.5,-81.2 L26.8,-45.5 L43.2,-45.2 L43.5,-41.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M157.5,-102.0 L157.2,-297.5 L159.8,-298.0 L161.8,-297.5 L161.8,-102.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M83.0,-102.0 L82.8,-297.5 L85.8,-298.0 L87.2,-297.5 L87.2,-102.2Z"/><path class="dw-hj" fill-rule="evenodd" d="M69.5,-101.8 L69.0,-297.2 L175.2,-297.5 L175.5,-102.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M120.8,-102.2 L120.5,-297.8 L123.8,-298.0 L124.0,-102.5Z"/><path class="dw-blk" fill-rule="evenodd" d="M62.0,-99.8 L62.2,-103.0 L183.5,-102.8 L183.2,-99.5Z"/><path class="dw-blk" fill-rule="evenodd" d="M62.0,-296.8 L62.2,-300.0 L183.5,-299.8 L183.2,-296.5Z"/><path class="dw-blk" fill-rule="evenodd" d="M0.0,0.2 L-0.2,-41.5 L3.0,-41.8 L3.2,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M223.5,0.2 L223.2,-41.5 L226.5,-41.8 L227.2,-41.5 L227.2,-0.0Z"/><path class="dw-alu" fill-rule="evenodd" d="M23.0,-0.0 L23.2,-20.2 L203.5,-20.0 L203.2,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M23.0,-20.0 L23.2,-40.2 L203.5,-40.0 L203.2,-19.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M203.5,-20.0 L203.0,-20.5 L203.0,-27.0 L205.2,-27.2 L205.5,-25.5 L206.8,-25.2 L209.0,-27.5 L209.0,-32.8 L206.8,-35.0 L205.5,-34.8 L205.2,-32.8 L203.0,-33.0 L203.0,-39.8 L203.5,-40.2 L210.2,-40.2 L210.5,-38.0 L208.5,-37.8 L208.2,-36.5 L210.5,-34.2 L215.8,-34.2 L218.0,-36.5 L217.8,-37.8 L216.0,-38.0 L216.2,-40.2 L223.0,-40.2 L223.5,-39.5 L223.5,-33.0 L221.2,-32.8 L221.0,-34.8 L219.8,-35.0 L217.5,-32.8 L217.5,-27.5 L219.8,-25.0 L221.0,-25.2 L221.2,-27.2 L223.5,-27.0 L223.5,-20.8 L222.5,-19.8 L216.2,-19.8 L216.0,-22.0 L218.0,-22.2 L218.2,-23.5 L215.8,-25.8 L210.5,-25.8 L208.2,-23.5 L208.5,-22.2 L210.5,-22.0 L210.2,-19.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M203.5,-0.0 L203.0,-0.5 L203.0,-7.0 L205.2,-7.2 L205.5,-5.5 L206.8,-5.2 L209.0,-7.5 L209.0,-12.8 L206.8,-15.0 L205.5,-14.8 L205.2,-12.8 L203.0,-13.0 L203.0,-19.8 L203.5,-20.2 L210.2,-20.2 L210.5,-18.0 L208.5,-17.8 L208.2,-16.5 L210.5,-14.2 L215.8,-14.2 L218.0,-16.5 L217.8,-17.8 L216.0,-18.0 L216.2,-20.2 L223.0,-20.2 L223.5,-19.5 L223.5,-13.0 L221.2,-12.8 L221.0,-14.8 L219.8,-15.0 L217.5,-12.8 L217.5,-7.5 L219.8,-5.0 L221.0,-5.2 L221.2,-7.2 L223.5,-7.0 L223.5,-0.8 L222.5,0.2 L216.2,0.2 L216.0,-2.0 L218.0,-2.2 L218.2,-3.5 L215.8,-5.8 L210.5,-5.8 L208.2,-3.5 L208.5,-2.2 L210.5,-2.0 L210.2,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M3.0,-40.0 L3.2,-41.2 L223.5,-41.0 L223.2,-39.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M0.0,0.2 L-0.2,-41.5 L31.2,-41.8 L31.5,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M195.2,0.2 L195.0,-41.5 L227.2,-41.5 L227.2,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M31.0,-0.0 L31.2,-41.8 L195.5,-41.5 L195.2,0.2Z"/></g><g class="dw-view"><path class="dw-blk" fill-rule="evenodd" d="M459.8,-0.0 L459.5,-41.8 L407.3,-41.5 L407.5,0.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M531.8,-0.0 L531.5,-41.8 L479.3,-41.5 L479.5,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M479.5,-9.8 L479.8,-330.0 L459.5,-330.2 L459.3,-10.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M459.3,-294.8 L459.5,-326.8 L456.3,-327.0 L456.0,-295.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M407.5,0.2 L407.8,-41.5 L375.5,-41.5 L375.5,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M562.8,0.2 L563.0,-41.5 L531.5,-41.8 L531.3,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M499.8,-41.0 L499.8,-45.0 L497.0,-45.5 L483.0,-68.2 L482.8,-81.2 L456.3,-81.2 L456.0,-68.2 L442.0,-45.5 L439.3,-45.0 L439.5,-40.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M482.8,-294.8 L483.0,-353.2 L456.3,-353.5 L456.0,-295.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M473.8,-101.5 L473.8,-138.2 L471.3,-297.0 L468.0,-297.5 L468.0,-256.5 L470.5,-101.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M512.8,-101.0 L512.8,-137.8 L510.5,-296.5 L509.0,-297.0 L506.3,-297.0 L506.0,-288.8 L508.3,-141.8 L508.5,-101.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M435.5,-102.0 L435.5,-142.8 L433.0,-297.5 L428.8,-298.0 L428.5,-289.8 L430.8,-159.0 L431.3,-102.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M419.3,-102.2 L419.3,-139.0 L417.5,-241.2 L417.0,-297.8 L413.5,-298.0 L413.3,-289.8 L415.5,-159.2 L416.0,-102.5Z"/><path class="dw-blk" fill-rule="evenodd" d="M528.3,-100.8 L528.5,-109.0 L527.0,-190.8 L525.8,-296.5 L522.5,-296.8 L522.5,-256.0 L525.0,-101.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M481.8,-297.2 L482.0,-354.0 L457.3,-354.2 L457.0,-297.5Z"/><path class="dw-blk" fill-rule="evenodd" d="M435.5,-102.0 L435.5,-142.8 L433.0,-297.5 L428.8,-298.0 L428.5,-289.8 L430.8,-159.0 L431.3,-102.2Z"/><path class="dw-blk" fill-rule="evenodd" d="M512.8,-101.0 L512.8,-137.8 L511.0,-239.8 L510.5,-296.5 L509.0,-297.0 L506.3,-297.0 L506.0,-288.8 L508.3,-141.8 L508.5,-101.2Z"/><path class="dw-hj" fill-rule="evenodd" d="M524.8,-101.8 L524.8,-297.2 L416.5,-297.5 L416.5,-102.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M473.8,-101.5 L473.8,-138.2 L471.3,-297.0 L468.0,-297.5 L468.0,-256.5 L470.5,-101.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M479.3,-330.0 L479.8,-330.5 L479.8,-337.0 L477.5,-337.2 L477.3,-335.5 L476.0,-335.2 L473.8,-337.5 L473.8,-342.8 L476.0,-345.0 L477.3,-344.8 L477.5,-342.8 L479.8,-343.0 L479.8,-349.8 L479.3,-350.2 L472.5,-350.2 L472.3,-348.0 L474.3,-347.8 L474.5,-346.5 L472.3,-344.2 L467.0,-344.2 L464.8,-346.5 L465.0,-347.8 L466.8,-348.0 L466.5,-350.2 L459.8,-350.2 L459.3,-349.5 L459.3,-343.0 L461.5,-342.8 L461.8,-344.8 L463.0,-345.0 L465.3,-342.8 L465.3,-337.5 L463.0,-335.0 L461.8,-335.2 L461.5,-337.2 L459.3,-337.0 L459.3,-330.8 L460.3,-329.8 L466.5,-329.8 L466.8,-332.0 L464.8,-332.2 L464.5,-333.5 L467.0,-335.8 L472.3,-335.8 L474.5,-333.5 L474.3,-332.2 L472.3,-332.0 L472.5,-329.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M531.8,-99.8 L531.5,-103.0 L410.3,-102.8 L410.5,-99.5Z"/><path class="dw-blk" fill-rule="evenodd" d="M531.8,-296.8 L531.5,-300.0 L410.3,-299.8 L410.5,-296.5Z"/><path class="dw-alu" fill-rule="evenodd" d="M479.8,-330.0 L480.0,-350.5 L459.3,-350.8 L459.0,-330.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M479.8,-330.0 L480.0,-350.5 L459.3,-350.8 L459.0,-330.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M482.0,-327.8 L482.3,-352.8 L457.3,-353.0 L457.0,-328.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M482.8,-326.5 L483.0,-353.2 L456.3,-353.5 L456.0,-326.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M562.8,0.2 L563.0,-41.5 L559.8,-41.8 L559.5,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M379.3,0.2 L379.5,-41.5 L376.3,-41.8 L375.5,-41.5 L375.5,-0.0Z"/><path class="dw-alu" fill-rule="evenodd" d="M399.3,-0.0 L399.8,-0.5 L399.8,-7.0 L397.5,-7.2 L397.3,-5.5 L396.0,-5.2 L393.8,-7.5 L393.8,-12.8 L396.0,-15.0 L397.3,-14.8 L397.5,-12.8 L399.8,-13.0 L399.8,-19.8 L399.3,-20.2 L392.5,-20.2 L392.3,-18.0 L394.3,-17.8 L394.5,-16.5 L392.3,-14.2 L387.0,-14.2 L384.8,-16.5 L385.0,-17.8 L386.8,-18.0 L386.5,-20.2 L379.8,-20.2 L379.3,-19.5 L379.3,-13.0 L381.5,-12.8 L381.8,-14.8 L383.0,-15.0 L385.3,-12.8 L385.3,-7.5 L383.0,-5.0 L381.8,-5.2 L381.5,-7.2 L379.3,-7.0 L379.3,-0.8 L380.3,0.2 L386.5,0.2 L386.8,-2.0 L384.8,-2.2 L384.5,-3.5 L387.0,-5.8 L392.3,-5.8 L394.5,-3.5 L394.3,-2.2 L392.3,-2.0 L392.5,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M399.3,-20.0 L399.8,-20.5 L399.8,-27.0 L397.5,-27.2 L397.3,-25.5 L396.0,-25.2 L393.8,-27.5 L393.8,-32.8 L396.0,-35.0 L397.3,-34.8 L397.5,-32.8 L399.8,-33.0 L399.8,-39.8 L399.3,-40.2 L392.5,-40.2 L392.3,-38.0 L394.3,-37.8 L394.5,-36.5 L392.3,-34.2 L387.0,-34.2 L384.8,-36.5 L385.0,-37.8 L386.8,-38.0 L386.5,-40.2 L379.8,-40.2 L379.3,-39.5 L379.3,-33.0 L381.5,-32.8 L381.8,-34.8 L383.0,-35.0 L385.3,-32.8 L385.3,-27.5 L383.0,-25.0 L381.8,-25.2 L381.5,-27.2 L379.3,-27.0 L379.3,-20.8 L380.3,-19.8 L386.5,-19.8 L386.8,-22.0 L384.8,-22.2 L384.5,-23.5 L387.0,-25.8 L392.3,-25.8 L394.5,-23.5 L394.3,-22.2 L392.3,-22.0 L392.5,-19.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M559.3,-20.0 L559.8,-20.5 L559.8,-27.0 L557.5,-27.2 L557.3,-25.5 L556.0,-25.2 L553.8,-27.5 L553.8,-32.8 L556.0,-35.0 L557.3,-34.8 L557.5,-32.8 L559.8,-33.0 L559.8,-39.8 L559.3,-40.2 L552.5,-40.2 L552.3,-38.0 L554.3,-37.8 L554.5,-36.5 L552.3,-34.2 L547.0,-34.2 L544.8,-36.5 L545.0,-37.8 L546.8,-38.0 L546.5,-40.2 L539.8,-40.2 L539.3,-39.5 L539.3,-33.0 L541.5,-32.8 L541.8,-34.8 L543.0,-35.0 L545.3,-32.8 L545.3,-27.5 L543.0,-25.0 L541.8,-25.2 L541.5,-27.2 L539.3,-27.0 L539.3,-20.8 L540.3,-19.8 L546.5,-19.8 L546.8,-22.0 L544.8,-22.2 L544.5,-23.5 L547.0,-25.8 L552.3,-25.8 L554.5,-23.5 L554.3,-22.2 L552.3,-22.0 L552.5,-19.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M559.3,-0.0 L559.8,-0.5 L559.8,-7.0 L557.5,-7.2 L557.3,-5.5 L556.0,-5.2 L553.8,-7.5 L553.8,-12.8 L556.0,-15.0 L557.3,-14.8 L557.5,-12.8 L559.8,-13.0 L559.8,-19.8 L559.3,-20.2 L552.5,-20.2 L552.3,-18.0 L554.3,-17.8 L554.5,-16.5 L552.3,-14.2 L547.0,-14.2 L544.8,-16.5 L545.0,-17.8 L546.8,-18.0 L546.5,-20.2 L539.8,-20.2 L539.3,-19.5 L539.3,-13.0 L541.5,-12.8 L541.8,-14.8 L543.0,-15.0 L545.3,-12.8 L545.3,-7.5 L543.0,-5.0 L541.8,-5.2 L541.5,-7.2 L539.3,-7.0 L539.3,-0.8 L540.3,0.2 L546.5,0.2 L546.8,-2.0 L544.8,-2.2 L544.5,-3.5 L547.0,-5.8 L552.3,-5.8 L554.5,-3.5 L554.3,-2.2 L552.3,-2.0 L552.5,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M559.8,-20.0 L559.5,-40.2 L379.3,-40.0 L379.5,-19.8Z"/><path class="dw-alu" fill-rule="evenodd" d="M559.8,-0.0 L559.5,-20.2 L379.3,-20.0 L379.5,0.2Z"/><path class="dw-alu" fill-rule="evenodd" d="M559.8,-40.0 L559.5,-41.2 L379.3,-41.0 L379.5,-39.8Z"/><path class="dw-blk" fill-rule="evenodd" d="M407.5,0.2 L407.8,-41.5 L375.5,-41.5 L375.5,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M562.8,0.2 L563.0,-41.5 L531.5,-41.8 L531.3,-0.0Z"/><path class="dw-blk" fill-rule="evenodd" d="M531.8,-0.0 L531.5,-41.8 L407.3,-41.5 L407.5,0.2Z"/></g><g class="dw-view"><path class="dw-alu" fill-rule="evenodd" d="M735.8,-190.9 L736.0,-170.6 L916.3,-170.9 L916.0,-191.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M735.8,-350.9 L736.0,-330.6 L916.3,-330.9 L916.0,-351.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M916.0,-351.1 L915.8,-170.9 L936.0,-170.6 L936.3,-350.9Z"/><path class="dw-alu" fill-rule="evenodd" d="M735.8,-190.9 L736.0,-170.6 L916.3,-170.9 L916.0,-191.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M735.8,-350.9 L736.0,-330.6 L916.3,-330.9 L916.0,-351.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M916.0,-351.1 L915.8,-170.9 L936.0,-170.6 L936.3,-350.9Z"/><path class="dw-alu" fill-rule="evenodd" d="M715.8,-350.9 L716.0,-170.6 L936.3,-170.9 L936.0,-351.1Z"/><path class="dw-blk" fill-rule="evenodd" d="M712.8,-199.1 L712.5,-171.4 L713.3,-169.6 L715.5,-167.9 L717.3,-167.6 L717.5,-166.9 L744.0,-166.9 L744.0,-170.9 L716.0,-171.1 L716.0,-198.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M940.0,-198.9 L936.0,-198.9 L936.0,-171.1 L908.0,-170.9 L908.0,-166.9 L934.5,-166.9 L934.8,-167.6 L935.5,-167.6 L938.0,-168.9 L939.3,-171.4 L939.3,-172.1 L940.0,-172.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M744.0,-354.4 L716.8,-354.4 L714.8,-353.6 L713.3,-352.1 L712.5,-350.1 L712.8,-322.6 L716.0,-322.9 L716.0,-350.6 L744.0,-350.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M712.8,-251.1 L712.5,-198.9 L715.8,-198.6 L716.0,-250.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M712.8,-323.1 L712.5,-270.9 L715.8,-270.6 L716.0,-322.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M907.8,-354.1 L908.0,-350.9 L935.8,-350.9 L936.0,-322.9 L940.0,-322.9 L940.0,-349.4 L939.3,-349.6 L939.0,-351.4 L937.3,-353.6 L935.5,-354.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M743.8,-354.1 L744.0,-350.9 L908.3,-351.1 L908.0,-354.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M743.8,-170.6 L744.0,-166.9 L908.0,-166.9 L908.3,-167.6 L908.0,-170.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M936.3,-323.1 L936.0,-198.9 L939.3,-198.6 L940.0,-198.9 L940.0,-322.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M712.8,-291.1 L712.5,-230.9 L756.0,-230.6 L756.3,-290.9Z"/><path class="dw-line" fill-rule="evenodd" d="M833.0,-323.1 L824.0,-322.1 L818.8,-320.9 L812.5,-318.6 L801.5,-312.9 L797.5,-309.9 L792.0,-304.9 L788.3,-300.6 L784.3,-295.1 L781.8,-290.9 L778.8,-284.1 L775.5,-272.4 L774.8,-264.9 L774.8,-259.9 L775.8,-251.1 L779.3,-239.4 L781.8,-233.9 L785.3,-228.4 L793.0,-218.9 L797.5,-214.9 L807.0,-208.6 L813.8,-205.6 L818.8,-203.9 L825.5,-202.4 L833.0,-201.6 L838.0,-201.6 L847.0,-202.6 L852.5,-203.9 L858.5,-206.1 L864.0,-208.6 L873.8,-214.9 L879.0,-219.9 L883.0,-224.4 L886.5,-229.1 L892.3,-240.6 L894.0,-245.6 L895.5,-252.4 L896.3,-259.9 L896.3,-264.9 L895.5,-272.4 L894.3,-278.4 L890.5,-288.1 L886.5,-295.9 L883.0,-300.6 L873.8,-309.9 L869.0,-313.4 L858.5,-318.6 L852.5,-320.9 L841.8,-322.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M833.5,-319.9 L833.3,-313.9 L836.5,-313.6 L836.8,-319.6Z"/><path class="dw-blk" fill-rule="evenodd" d="M871.8,-304.4 L870.0,-302.6 L870.0,-299.4 L872.3,-297.4 L872.8,-297.4 L874.5,-299.1 L874.5,-302.4 L872.3,-304.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M798.0,-304.4 L797.5,-304.4 L795.5,-302.4 L795.5,-299.1 L797.3,-297.4 L797.8,-297.4 L800.0,-299.4 L800.0,-302.6Z"/><path class="dw-blk" fill-rule="evenodd" d="M887.0,-265.4 L886.8,-259.4 L889.0,-259.1 L889.3,-265.1Z"/><path class="dw-blk" fill-rule="evenodd" d="M781.0,-265.4 L780.8,-259.4 L783.0,-259.1 L783.3,-265.1Z"/><path class="dw-hj" fill-rule="evenodd" d="M832.8,-316.4 L826.3,-315.6 L820.0,-314.1 L810.5,-310.4 L801.5,-304.4 L796.8,-299.9 L793.3,-295.9 L789.8,-290.9 L787.5,-286.9 L783.8,-277.1 L782.5,-271.9 L781.8,-264.1 L781.8,-259.6 L782.5,-251.9 L783.8,-246.9 L787.5,-236.9 L789.8,-232.9 L793.3,-227.9 L797.8,-222.9 L806.5,-215.9 L816.0,-211.1 L826.3,-208.4 L832.8,-207.6 L837.3,-207.6 L845.0,-208.6 L854.8,-211.4 L864.3,-216.4 L873.0,-223.6 L876.8,-228.1 L880.8,-233.9 L882.5,-236.9 L884.5,-241.9 L887.5,-251.9 L888.3,-259.6 L888.3,-264.4 L887.5,-272.1 L886.3,-277.1 L882.5,-287.1 L880.3,-291.1 L876.8,-296.1 L868.5,-304.4 L859.8,-310.4 L850.0,-314.1 L843.8,-315.6 L837.3,-316.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M872.8,-227.1 L872.3,-227.1 L870.0,-224.9 L870.0,-221.9 L871.8,-219.9 L872.3,-219.9 L874.5,-222.4 L874.5,-225.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M797.3,-227.1 L795.5,-225.4 L795.5,-222.4 L797.3,-220.1 L798.0,-219.9 L800.0,-221.9 L800.0,-224.9 L797.8,-227.1Z"/><path class="dw-blk" fill-rule="evenodd" d="M833.5,-210.9 L833.3,-205.1 L834.5,-204.6 L836.5,-204.9 L836.8,-210.6Z"/><path class="dw-line" fill-rule="evenodd" d="M833.0,-323.1 L824.0,-322.1 L818.8,-320.9 L812.5,-318.6 L801.5,-312.9 L797.5,-309.9 L792.0,-304.9 L788.3,-300.6 L784.3,-295.1 L781.8,-290.9 L778.8,-284.1 L775.5,-272.4 L774.8,-264.9 L774.8,-259.9 L775.8,-251.1 L779.3,-239.4 L781.8,-233.9 L785.3,-228.4 L793.0,-218.9 L797.5,-214.9 L807.0,-208.6 L813.8,-205.6 L818.8,-203.9 L825.5,-202.4 L833.0,-201.6 L838.0,-201.6 L847.0,-202.6 L852.5,-203.9 L858.5,-206.1 L864.0,-208.6 L873.8,-214.9 L879.0,-219.9 L883.0,-224.4 L886.5,-229.1 L892.3,-240.6 L894.0,-245.6 L895.5,-252.4 L896.3,-259.9 L896.3,-264.9 L895.5,-272.4 L894.3,-278.4 L890.5,-288.1 L886.5,-295.9 L883.0,-300.6 L873.8,-309.9 L869.0,-313.4 L858.5,-318.6 L852.5,-320.9 L841.8,-322.9Z"/><path class="dw-blk" fill-rule="evenodd" d="M739.3,-250.9 L739.3,-247.4Z"/><path class="dw-alu" fill-rule="evenodd" d="M716.5,-271.1 L715.8,-270.4 L715.8,-263.9 L718.0,-263.6 L718.3,-265.6 L719.5,-265.9 L721.8,-263.6 L721.8,-258.4 L719.5,-256.1 L718.3,-256.4 L718.0,-258.1 L715.8,-257.9 L715.8,-251.4 L716.8,-250.6 L723.0,-250.6 L723.3,-252.9 L721.3,-253.1 L721.0,-254.4 L723.3,-256.6 L728.5,-256.6 L731.0,-254.4 L730.8,-253.1 L728.8,-252.9 L729.0,-250.6 L735.8,-250.9 L736.3,-251.6 L736.3,-257.9 L734.0,-258.1 L733.8,-256.1 L732.5,-255.9 L730.3,-258.4 L730.3,-263.6 L732.5,-265.9 L733.8,-265.6 L734.0,-263.6 L736.3,-263.9 L736.0,-270.6 L735.5,-271.1 L729.0,-271.1 L728.8,-268.9 L730.5,-268.6 L730.8,-267.4 L728.5,-265.1 L723.3,-265.1 L721.0,-267.4 L721.3,-268.6 L723.3,-268.9 L723.0,-271.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M715.8,-270.9 L716.0,-250.6 L896.3,-250.9 L896.0,-271.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M896.3,-271.4 L896.3,-250.4Z"/><path class="dw-alu" fill-rule="evenodd" d="M894.3,-271.4 L894.0,-250.6 L896.3,-250.4 L896.5,-271.1Z"/><path class="dw-alu" fill-rule="evenodd" d="M894.3,-273.6 L894.0,-248.6 L899.3,-248.4 L899.5,-273.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M884.0,-274.4 L883.8,-247.6 L899.3,-247.4 L899.5,-274.1Z"/><path class="dw-blk" fill-rule="evenodd" d="M712.5,-274.1 L712.8,-247.4 L756.3,-247.6 L756.0,-274.4Z"/><path class="dw-blk" fill-rule="evenodd" d="M822.8,-273.4 L822.5,-248.6 L847.3,-248.4 L847.5,-273.1Z"/></g><g class="dw-dim"><line x1="0.0" y1="22.0" x2="226.4" y2="22.0"/><line class="dw-ext" x1="0.0" y1="0.0" x2="0.0" y2="26.0"/><line class="dw-tick" x1="-3.0" y1="25.0" x2="3.0" y2="19.0"/><line class="dw-ext" x1="226.4" y1="0.0" x2="226.4" y2="26.0"/><line class="dw-tick" x1="223.4" y1="25.0" x2="229.4" y2="19.0"/><text x="113.2" y="17.0" text-anchor="middle">226</text></g><g class="dw-dim"><line x1="-22.0" y1="0.0" x2="-22.0" y2="-354.1"/><line class="dw-ext" x1="0.0" y1="0.0" x2="-26.0" y2="0.0"/><line class="dw-tick" x1="-25.0" y1="3.0" x2="-19.0" y2="-3.0"/><line class="dw-ext" x1="0.0" y1="-354.1" x2="-26.0" y2="-354.1"/><line class="dw-tick" x1="-25.0" y1="-351.1" x2="-19.0" y2="-357.1"/><text x="-29.0" y="-177.1" text-anchor="middle" transform="rotate(-90 -29.0 -177.1)" dy="0.35em">354</text></g><g class="dw-dim"><line x1="3.2" y1="-378.0" x2="183.2" y2="-378.0"/><line class="dw-ext" x1="3.2" y1="-350.1" x2="3.2" y2="-382.0"/><line class="dw-tick" x1="0.2" y1="-375.0" x2="6.2" y2="-381.0"/><line class="dw-ext" x1="183.2" y1="-350.1" x2="183.2" y2="-382.0"/><line class="dw-tick" x1="180.2" y1="-375.0" x2="186.2" y2="-381.0"/><text x="93.2" y="-383.0" text-anchor="middle">180 (암)</text></g><g class="dw-dim"><line x1="62.3" y1="-80.0" x2="183.3" y2="-80.0"/><line class="dw-ext" x1="62.3" y1="-99.8" x2="62.3" y2="-76.0"/><line class="dw-tick" x1="59.3" y1="-77.0" x2="65.3" y2="-83.0"/><line class="dw-ext" x1="183.3" y1="-99.8" x2="183.3" y2="-76.0"/><line class="dw-tick" x1="180.3" y1="-77.0" x2="186.3" y2="-83.0"/><text x="122.8" y="-85.0" text-anchor="middle">Ø121</text></g><g class="dw-dim"><line x1="250.4" y1="-99.8" x2="250.4" y2="-299.8"/><line class="dw-ext" x1="183.3" y1="-99.8" x2="254.4" y2="-99.8"/><line class="dw-tick" x1="247.4" y1="-96.8" x2="253.4" y2="-102.8"/><line class="dw-ext" x1="183.3" y1="-299.8" x2="254.4" y2="-299.8"/><line class="dw-tick" x1="247.4" y1="-296.8" x2="253.4" y2="-302.8"/><text x="257.4" y="-199.8" text-anchor="middle" transform="rotate(-90 257.4 -199.8)" dy="0.35em">200 (갓)</text></g><g class="dw-dim"><line x1="250.4" y1="0.0" x2="250.4" y2="-99.8"/><line class="dw-ext" x1="226.4" y1="0.0" x2="254.4" y2="0.0"/><line class="dw-tick" x1="247.4" y1="3.0" x2="253.4" y2="-3.0"/><line class="dw-ext" x1="226.4" y1="-99.8" x2="254.4" y2="-99.8"/><line class="dw-tick" x1="247.4" y1="-96.8" x2="253.4" y2="-102.8"/><text x="257.4" y="-49.9" text-anchor="middle" transform="rotate(-90 257.4 -49.9)" dy="0.35em">100</text></g><g class="dw-dim"><line x1="278.4" y1="0.0" x2="278.4" y2="-41.5"/><line class="dw-ext" x1="226.4" y1="0.0" x2="282.4" y2="0.0"/><line class="dw-tick" x1="275.4" y1="3.0" x2="281.4" y2="-3.0"/><line class="dw-ext" x1="226.4" y1="-41.5" x2="282.4" y2="-41.5"/><line class="dw-tick" x1="275.4" y1="-38.5" x2="281.4" y2="-44.5"/><text x="285.4" y="-20.8" text-anchor="middle" transform="rotate(-90 285.4 -20.8)" dy="0.35em">41.5</text></g><g class="dw-dim"><line x1="376.4" y1="22.0" x2="562.8" y2="22.0"/><line class="dw-ext" x1="376.4" y1="0.0" x2="376.4" y2="26.0"/><line class="dw-tick" x1="373.4" y1="25.0" x2="379.4" y2="19.0"/><line class="dw-ext" x1="562.8" y1="0.0" x2="562.8" y2="26.0"/><line class="dw-tick" x1="559.8" y1="25.0" x2="565.8" y2="19.0"/><text x="469.6" y="17.0" text-anchor="middle">186</text></g><g class="dw-dim"><line x1="712.8" y1="-145.7" x2="939.2" y2="-145.7"/><line class="dw-ext" x1="712.8" y1="-167.7" x2="712.8" y2="-141.7"/><line class="dw-tick" x1="709.8" y1="-142.7" x2="715.8" y2="-148.7"/><line class="dw-ext" x1="939.2" y1="-167.7" x2="939.2" y2="-141.7"/><line class="dw-tick" x1="936.2" y1="-142.7" x2="942.2" y2="-148.7"/><text x="826.0" y="-150.7" text-anchor="middle">226</text></g><g class="dw-dim"><line x1="963.2" y1="-354.1" x2="963.2" y2="-167.7"/><line class="dw-ext" x1="939.2" y1="-354.1" x2="967.2" y2="-354.1"/><line class="dw-tick" x1="960.2" y1="-351.1" x2="966.2" y2="-357.1"/><line class="dw-ext" x1="939.2" y1="-167.7" x2="967.2" y2="-167.7"/><line class="dw-tick" x1="960.2" y1="-164.7" x2="966.2" y2="-170.7"/><text x="970.2" y="-260.9" text-anchor="middle" transform="rotate(-90 970.2 -260.9)" dy="0.35em">186</text></g><text class="dw-lab" x="113.2" y="70" text-anchor="middle">정면 FRONT</text><text class="dw-lab" x="469.6" y="70" text-anchor="middle">측면 SIDE</text><text class="dw-lab" x="826.0" y="-97.7" text-anchor="middle">평면 TOP</text></svg>
+    </figure>
+  </div>
+</section>
+<section class="cr-screen" id="interaction" data-tab="interaction" data-label="Logic">
+  <div class="cr-inner">
+    <p class="cr-credit">Software Design</p>
+    <div class="cr-logic">
+      <div>
+        <h2 class="cr-title">Arduino Logic</h2>
+        <p class="cr-meta">아두이노 프로그래밍</p>
+        <p class="cr-body">마이크로 들어온 목소리 크기를 두 개의 기준값과 비교해 빛의 밝기를 네 단계로 바꾼다.</p>
+        <p class="cr-body">빛은 켜는 것이 아니라 대화로 얻는 것이다. 말이 오갈수록 천천히 밝아지고, 잠깐의 침묵은 기다려 주며, 언성이 높아지면 즉시 꺼진다.</p>
+      </div>
+      <div class="cr-lt-wrap">
+        <table class="cr-lt">
+          <thead><tr><th></th><th><span class="cr-lt__state"><b>대화</b></span></th><th><span class="cr-lt__state"><b>대화 유지</b></span></th><th><span class="cr-lt__state"><b>침묵</b></span></th><th><span class="cr-lt__state"><b>갈등</b></span></th></tr></thead>
+          <tbody>
+            <tr><th>CONDITION<span>조건</span></th><td>목소리 크기 ≥ 대화 기준</td><td>목소리 크기 ≥ 대화 기준 유지</td><td>목소리 크기 &lt; 대화 기준</td><td>목소리 크기 ≥ 갈등 기준이 1초 이상 지속</td></tr>
+            <tr><th>BRIGHTNESS<span>밝기 변화</span></th><td>조금씩 올라감 (약 3초에 최대로 밝아짐)</td><td>'대화 기준'보다 낮아져도 4초는 밝게 유지</td><td>3초동안 천천히 내려감</td><td>즉시 0</td></tr>
+            <tr><th>TIME<span>걸리는 시간</span></th><td>3초</td><td>4초</td><td>3초</td><td>즉시</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cr-screen is-night" data-tab="interaction" data-label="Interaction" id="interaction">
+  <div class="cr-inner">
+    <div class="cr-ix">
+      <div class="cr-ix__stage" id="stage" style="--level:0">
+        <div class="cr-ix__halo" aria-hidden="true"></div>
+        <div class="cr-lamp" id="flat" hidden><div class="cr-lamp__shade"></div></div>
+      </div>
+      <div class="cr-ix__panel">
+        <div class="cr-ix__val" id="val">0</div>
+        <p class="cr-ix__unit">현재 데시벨</p>
+        <p class="cr-ix__bright">Light <b id="bright">00%</b></p>
+        <div class="cr-gauge" id="gauge" style="--v:0">
+          <div class="cr-gauge__ends"><span>30 dB</span><span>90 dB</span></div>
+          <div class="cr-gauge__track">
+            <div class="cr-gauge__pin"></div>
+            <div class="cr-gauge__bar" id="gbar"></div>
+            <div class="cr-gauge__mk" style="left:40%"><span>대화 기준</span></div>
+            <div class="cr-gauge__mk" style="left:80%"><span>갈등 기준</span></div>
+          </div>
+        </div>
+        <ul class="cr-steps" id="steps">
+          <li data-s="talk">대화</li><li data-s="silent">침묵</li><li data-s="conflict">갈등</li>
+        </ul>
+        <button class="cr-btn" id="mic">대화 시작하기</button>
+        <p class="cr-ix__note">버튼을 누르고 대화를 시작해보세요</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="cr-screen is-night" data-tab="interaction" data-label="Interaction"><div class="cr-inner" style="padding:32px 40px">
+  <div class="cr-qr">
+    <div class="cr-qr__code"><img src="img/qr-site.svg" alt="마주초롱등 화면으로 가는 QR 코드"></div>
+    <div><b>휴대폰으로 열어보세요</b><p>QR을 찍으면 이 화면이 휴대폰에서 열립니다.<br>Interaction 탭에서 목소리에 따라 전등이 반응해요.</p></div>
+  </div>
+</div></section>
+</main>
+<p class="cr-pagelabel" id="pagelabel">Concept</p>
+<script>
+(function () {
+  document.querySelectorAll('[role=tabpanel]').forEach(function (panel) {
+  var items = panel.querySelectorAll('.cr-gallery__item');
+  function open(it) {
+    var was = it.classList.contains('is-open');
+    items.forEach(function (x) { x.classList.remove('is-open'); x.setAttribute('aria-expanded', 'false'); });
+    if (!was) { it.classList.add('is-open'); it.setAttribute('aria-expanded', 'true'); }
+  }
+  items.forEach(function (it) {
+    it.tabIndex = 0; it.setAttribute('role', 'button'); it.setAttribute('aria-expanded', 'false');
+    it.addEventListener('click', function () { open(it); });
+    it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(it); } });
+  });
+  });
+})();
+(function () {
+  var tabs = document.querySelectorAll('.cr-shots__tab');
+  function pick(t) {
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(t); });
+    t.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var n = tabs[(i + 1) % tabs.length]; pick(n); n.focus(); } });
+  });
+})();
+
+(function () {
+  var nav = document.querySelector('.cr-nav');
+  var links = document.querySelectorAll('.cr-nav__tabs a, .cr-nav__brand');
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var t = document.querySelector(a.getAttribute('href'));
+      window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - nav.offsetHeight, behavior: 'smooth' });
+    });
+  });
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section[data-tab]'));
+  var label = document.getElementById('pagelabel');
+  function top(s) { return s.getBoundingClientRect().top + window.scrollY; }
+  function update() {
+    var y = window.scrollY, h = window.innerHeight, line = y + nav.offsetHeight + h / 3, mid = y + h / 2, bottom = y + h - 40;
+    var cur = 'concept', curSec = secs[0], under = secs[0];
+    secs.forEach(function (s) { var t = top(s); if (t <= line) cur = s.dataset.tab; if (t <= mid) curSec = s; if (t <= bottom) under = s; });
+    links.forEach(function (a) { if (a.classList.contains('cr-nav__brand')) return; if (a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    label.textContent = curSec.dataset.label;
+    label.classList.toggle('on-night', under.classList.contains('is-night'));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+(function () {
+  var TALK = 40, CONFLICT = 80;                            // 기준값(0–100). 실측 후 바꾼다.
+  var UP = 3, KEEP = 4, DOWN = 3, HOLD = 1;   // 초. timing 토큰과 같은 값.
+  var level = 0, keep = 0, loud = 0, state = 'silent', vol = 0, t = 0, mic = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- 판단 로직 ----------
+  function demoVol(s) {           // 자동 시연: 침묵 → 대화 → 잠깐 멈춤 → 대화 → 언성 → 침묵 (28초 반복)
+    var c = s % 28, n = Math.sin(s * 7.3) * 6 + Math.sin(s * 3.1) * 5;
+    if (c < 2) return 12 + n / 3;
+    if (c < 9) return 56 + n;
+    if (c < 11) return 22 + n / 2;
+    if (c < 14) return 60 + n;
+    if (c < 16.5) return 88 + n / 2;
+    return 15 + n / 3;
+  }
+  function step(dt) {
+    loud = vol >= CONFLICT ? loud + dt : 0;
+    if (loud >= HOLD) { state = 'conflict'; level = 0; keep = 0; return; }   // 갈등: 언성이 1초 이상이면 즉시 0
+    if (state === 'conflict' && vol >= CONFLICT) { level = 0; return; }       // 언성이 이어지는동안 꺼진 채로
+    if (vol >= TALK) { state = 'talk'; keep = KEEP; level = Math.min(1, level + dt / UP); }   // 대화
+    else if (keep > 0) { state = 'keep'; keep -= dt; }                                          // 대화 유지
+    else { state = 'silent'; level = Math.max(0, level - dt / DOWN); }                          // 침묵
+  }
+  function micVol() {
+    var a = mic.analyser, d = mic.data; a.getFloatTimeDomainData(d);
+    var sum = 0; for (var i = 0; i < d.length; i++) sum += d[i] * d[i];
+    var db = 20 * Math.log10(Math.sqrt(sum / d.length) + 1e-6);
+    return Math.max(0, Math.min(100, (db + 60) * 2.2));
+  }
+  $('mic').addEventListener('click', function () {
+    if (mic) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('mic').textContent = '이 화면에서는 마이크를 쓸 수 없어요'; return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var an = ctx.createAnalyser(); an.fftSize = 2048;
+      ctx.createMediaStreamSource(stream).connect(an);
+      mic = { analyser: an, data: new Float32Array(an.fftSize) };
+      $('mic').textContent = '듣는 중';
+    }).catch(function () { $('mic').textContent = '마이크 권한이 없어 자동 시연 중'; });
+  });
+
+  // ---------- 3D 전등 ----------
+  var three = null;
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim() || '#000'; }
+  var MODEL = 'model/majuchorong-lamp.json';   // 렌더 버전 라이노 모델 (assets/Model/majuchorong-lamp.json)
+  function build() {
+    if (!window.THREE) return null;
+    var T = window.THREE, stage = $('stage');
+    var renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.outputEncoding = T.sRGBEncoding;
+    stage.appendChild(renderer.domElement);
+    var scene = new T.Scene();
+    var cam = new T.PerspectiveCamera(30, 1, 0.1, 100);
+    cam.position.set(6.4, 3.4, 7.6); cam.lookAt(0, 1.85, 0);
+    scene.add(new T.HemisphereLight(0xf1ebe0, 0x1d2535, 0.35));
+    var sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(4, 7, 5); scene.add(sun);
+    var rim = new T.DirectionalLight(0xbfd0ff, 0.35); rim.position.set(-5, 3, -4); scene.add(rim);
+    function lin(name) { return new T.Color(css(name)).convertSRGBToLinear(); }
+    var mat = {
+      black: new T.MeshStandardMaterial({ color: lin('cmf-matte-black'), roughness: 0.8, metalness: 0.05, flatShading: true }),
+      alu: new T.MeshStandardMaterial({ color: lin('cmf-aluminum'), roughness: 0.18, metalness: 0.45, flatShading: true }),
+      hanji: new T.MeshStandardMaterial({ color: lin('cmf-hanji-ivory'), emissive: new T.Color(0xf2c27a), emissiveIntensity: 0.05,
+        roughness: 0.95, side: T.DoubleSide, transparent: true, opacity: 0.97 })
+    };
+    var root = new T.Group(); root.scale.setScalar(0.01); root.position.x = -0.05; scene.add(root);
+    var bulb = new T.PointLight(0xffc77a, 0, 7, 2); bulb.position.set(0.1, 2.0, 0); scene.add(bulb);
+    var shadeFn = function () {};
+
+    function size() { var w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    size(); window.addEventListener('resize', size);
+
+    // 렌더 모델: 원통(한지 + 리브)은 윗링을 기준으로 길이만 늘었다 줄었다, 아랫링은 그 끝을 따라 움직인다
+    function geo(g, dy) {
+      var b = function (s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+      var q = new Int16Array(b(g.p)), idx = new Uint32Array(b(g.i)), pos = new Float32Array(q.length);
+      for (var i = 0; i < q.length; i++) pos[i] = q[i] / 10 - (i % 3 === 1 ? dy : 0);
+      var G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setIndex(new T.BufferAttribute(idx, 1));
+      G.computeVertexNormals(); return G;
+    }
+    function useModel(d) {
+      var top = d.shadeTop, bot = d.shadeBottom, g = d.groups;
+      root.add(new T.Mesh(geo(g.alu, 0), mat.alu));
+      root.add(new T.Mesh(geo(g.black, 0), mat.black));
+      root.add(new T.Mesh(geo(g.top, 0), mat.black));
+      var tube = new T.Group(); tube.position.y = top; root.add(tube);
+      tube.add(new T.Mesh(geo(g.hanji, top), mat.hanji));
+      tube.add(new T.Mesh(geo(g.ribs, top), mat.black));
+      var ring = new T.Mesh(geo(g.ring_bottom, bot), mat.black); root.add(ring);
+      bulb.position.y = (top + bot) / 2 * 0.01;
+      shadeFn = function (len) { tube.scale.y = len; ring.position.y = top - (top - bot) * len; bulb.position.y = (top - (top - bot) * len / 2) * 0.01; };
+    }
+    // 모델을 못 불러오면 단순한 상자 모형으로 대신 그린다
+    function usePrimitive() {
+      var lamp = new T.Group(); root.add(lamp); lamp.scale.setScalar(100);
+      function box(w, h, d, m, x, y, z, p) { var o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); (p || lamp).add(o); return o; }
+      box(2.26, 0.40, 1.86, mat.black, 0, 0.20, 0); box(2.20, 0.03, 1.80, mat.alu, 0, 0.415, 0);
+      box(0.20, 3.20, 0.20, mat.alu, -1.0, 2.0, 0); box(1.80, 0.20, 0.20, mat.alu, -0.2, 3.40, 0);
+      box(0.22, 0.52, 0.16, mat.black, 0.09, 3.1, 0);
+      var tube = new T.Group(); tube.position.set(0.09, 2.97, 0); lamp.add(tube);
+      var paper = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.96, 48, 1, true), mat.hanji); paper.position.y = -0.98; tube.add(paper);
+      shadeFn = function (len) { tube.scale.y = len; bulb.position.y = 2.97 - 0.98 * len; };
+    }
+    fetch(MODEL).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(useModel).catch(usePrimitive);
+
+    return { draw: function (dt) {
+      root.rotation.y += dt * 0.35;
+      shadeFn(0.45 + 0.55 * level);                         // 조용하면 짧게, 대화가 이어질 때만 가장 길게
+      mat.hanji.emissiveIntensity = 0.05 + 1.05 * level;
+      bulb.intensity = 2.2 * level;
+      renderer.render(scene, cam);
+    } };
+  }
+  try { three = build(); } catch (e) { three = null; }
+  if (!three) $('flat').hidden = false;
+
+  // ---------- 게이지: 갈등 기준에 가까울수록 붉은 구간이 오른쪽으로 넓어지고, 남은 쪽 색도 진해진다 ----------
+  function hex(name) { var h = css(name).replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function mix(a, b, t) { return 'rgb(' + a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); }).join(',') + ')'; }
+  var G = null;
+  function paintGauge(v) {
+    if (!G) G = { red: hex('gauge-red'), orange: hex('gauge-orange'), glow: hex('glow'), hong: hex('hong') };
+    var near = Math.min(1, v / CONFLICT), k = near * near;          // 0(조용) → 1(갈등 기준)
+    var redEnd = v * (0.15 + 0.85 * k);                              // 붉은 구간 끝: 기준에 가까울수록 현재 값까지 넓어진다
+    var right = mix(G.glow, G.hong, 0.75 * k);                       // 현재 값 오른쪽 색: 점점 진하게
+    var redCol = mix(G.red, G.hong, 0.5 * k);
+    $('gbar').style.background = 'linear-gradient(90deg,' + redCol + ' 0%,' + mix(G.red, G.hong, 0.25 * k) + ' ' + redEnd.toFixed(1) + '%,' +
+      mix(G.orange, G.red, 0.5 * k) + ' ' + Math.max(redEnd, v).toFixed(1) + '%,' + right + ' ' + Math.min(100, v + 0.1).toFixed(1) + '%,' + right + ' 100%)';
+  }
+
+  // ---------- 화면 ----------
+  function render() {
+    $('val').textContent = Math.round(30 + Math.max(0, Math.min(100, vol)) * 0.6);   // 0–100 → 약 30–90dB (추정값)
+    $('bright').textContent = String(Math.round(level * 100)).padStart(2, '0') + '%';
+    var v = Math.max(0, Math.min(100, vol));
+    $('gauge').style.setProperty('--v', v.toFixed(1));
+    paintGauge(v);
+    $('stage').style.setProperty('--level', level.toFixed(3));
+    $('flat').style.setProperty('--level', level.toFixed(3));
+    var shown = state === 'keep' ? 'talk' : state;   // '대화 유지'는 '대화'로 표시
+    [].forEach.call($('steps').children, function (li) { li.className = li.dataset.s === shown ? 'on' : ''; });
+  }
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+    var target = mic ? micVol() : demoVol(t);
+    vol += (target - vol) * Math.min(1, dt * 8);
+    step(dt); render(); if (three) three.draw(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
