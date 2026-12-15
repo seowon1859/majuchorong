@@ -457,6 +457,7 @@ html { scroll-behavior: smooth; }
 /* 첫 화면 글 단: 좁게, 단어 단위로 줄바꿈 */
 .cr-intro:not(.cr-intro--kw) .cr-intro__text > * { max-width: 440px; }
 .cr-intro__text .cr-body { word-break: keep-all; overflow-wrap: break-word; }
+.cr-intro:not(.cr-intro--kw) .cr-intro__text > .cr-body + .cr-body { max-width: none; }   /* 둘째 문단은 전처럼 넓게 두 줄 */
 
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
