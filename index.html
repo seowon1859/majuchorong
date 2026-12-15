@@ -14,7 +14,7 @@
 :root{
 --hanji-100:#f5f1e9;
 --hanji-200:#eae3d6;
---night-900:#201e29;
+--night-900:#1d2535;
 --night-800:#283245;
 --night-line:#4a5568;
 --ink:#24211d;
@@ -734,7 +734,7 @@ body { overflow-x: clip; }
     </div>
     <div class="cr-guide__colors" style="margin-top:0">
         <div class="cr-chip cr-chip--grad"><div><b>Majuchorong Glow</b><small>Signature gradient · 게이지</small></div></div>
-        <div class="cr-chip" style="--c:var(--night-900);--t:var(--on-night)"><span>01</span><div><b>Night</b><i>#201E29</i><small>Base background</small></div></div>
+        <div class="cr-chip" style="--c:var(--night-900);--t:var(--on-night)"><span>01</span><div><b>Night</b><i>#1D2535</i><small>Base background</small></div></div>
         <div class="cr-chip cr-chip--line" style="--c:var(--hanji-100);--t:var(--ink)"><span>02</span><div><b>Hanji</b><i>#F5F1E9</i><small>Light surfaces</small></div></div>
         <div class="cr-chip" style="--c:var(--glow);--t:var(--ink)"><span>03</span><div><b>Glow</b><i>#E8B25C</i><small>Light source · accent</small></div></div>
         <div class="cr-chip" style="--c:var(--hong);--t:var(--on-night)"><span>04</span><div><b>Hong</b><i>#A8463B</i><small>Conflict only</small></div></div>
@@ -901,36 +901,62 @@ body { overflow-x: clip; }
     try { if (a.reader) a.reader.cancel().catch(function () {}); } catch (e) {}
     setTimeout(function () { try { a.port.close().catch(function () {}); } catch (e) {} }, 100);
   }
+  // 한 줄을 읽어 소리 값으로: "vol:55 light:80 state:1"(마주초롱등 코드), "volume=55", "p2p:180", 숫자만 있는 줄 모두 받는다
+  function parseLine(ln) {
+    var m = {}; ln.replace(/([A-Za-z_]\w*)\s*[:=]\s*(-?[\d.]+)/g, function (_, k, v) { m[k.toLowerCase()] = parseFloat(v); });
+    var vol = m.vol !== undefined ? m.vol : m.volume !== undefined ? m.volume : m.sound !== undefined ? m.sound : undefined;
+    if (vol === undefined && m.p2p !== undefined) vol = Math.min(100, m.p2p / 6);
+    if (vol === undefined && m.db !== undefined) vol = (m.db - 30) / 0.6;
+    if (vol === undefined) { var n = ln.match(/-?\d+(\.\d+)?/); if (n && /^\s*-?[\d.]+\s*$/.test(ln)) { vol = parseFloat(n[0]); if (vol > 100) vol = vol / 10.23; } }
+    if (vol === undefined) return null;
+    return { vol: Math.max(0, Math.min(100, vol)), light: m.light, state: m.state };
+  }
+  function openPort(port, baud) {
+    return port.open({ baudRate: baud }).then(function () {
+      ard = { port: port, baud: baud, vol: 0, light: null, state: 'silent', at: 0, alive: 0, last: '', opened: performance.now() };
+      // 포트를 열면 아두이노 우노가 다시 시작된다(약 1.5초) → 3초 동안 주변 소음을 잰 뒤에 값을 보내기 시작한다
+      setMode('lamp'); note('전등을 준비하는 중이에요. 3초 동안 조용히 해주세요');
+      var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(function () {});
+      var reader = dec.readable.getReader(), buf = ''; ard.reader = reader;
+      var me = ard;
+      (function read() {
+        reader.read().then(function (r) {
+          if (r.done || ard !== me) return;
+          buf += r.value; var lines = buf.split(/\r?\n/); buf = lines.pop();
+          lines.forEach(function (ln) {
+            if (!ln.trim()) return;
+            me.alive = performance.now(); me.last = ln.trim().slice(0, 60);
+            var d = parseLine(ln);
+            if (!d) return;
+            if (!me.at) note('전등의 소리 센서로 듣는 중이에요');
+            me.vol = d.vol; me.light = d.light !== undefined ? d.light / 100 : null;
+            me.state = d.state !== undefined ? (STATES[d.state | 0] || 'silent') : null;
+            me.at = performance.now();
+          });
+          read();
+        }).catch(function () { if (ard === me) lost(); });
+      })();
+    });
+  }
   function startSerial() {
     if (ard && ard.port && ard.at && performance.now() - ard.at < 1500) { setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요'); return; }
-    closePort();   // 값이 안 오던 연결은 닫고 포트를 다시 고르게 한다
+    var old = ard && ard.port; closePort();   // 값이 안 오던 연결은 닫고 포트를 다시 고르게 한다
     navigator.serial.requestPort().then(function (port) {
-      return port.open({ baudRate: 115200 }).then(function () {
-        ard = { port: port, vol: 0, light: 0, state: 'silent', at: 0, opened: performance.now() };
-        // 포트를 열면 아두이노 우노가 다시 시작된다(약 1.5초) → 3초 동안 주변 소음을 잰 뒤에 값을 보내기 시작한다
-        setMode('lamp'); note('전등을 준비하는 중이에요. 3초 동안 조용히 해주세요');
-        var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(function () {});
-        var reader = dec.readable.getReader(), buf = ''; ard.reader = reader;
-        (function read() {
-          reader.read().then(function (r) {
-            if (r.done) return;
-            buf += r.value; var lines = buf.split('\n'); buf = lines.pop();
-            lines.forEach(function (ln) {
-              if (ln.trim()) ard.alive = performance.now();
-              var m = {}; ln.replace(/(\w+):(-?[\d.]+)/g, function (_, k, v) { m[k] = parseFloat(v); });
-              if (m.vol === undefined) return;
-              if (!ard.at) note('전등의 소리 센서로 듣는 중이에요');
-              ard.vol = m.vol; ard.light = (m.light || 0) / 100; ard.state = STATES[m.state | 0] || 'silent'; ard.at = performance.now();
-            });
-            read();
-          }).catch(lost);
-        })();
-      });
+      var wait = port === old ? new Promise(function (r) { setTimeout(r, 300); }) : Promise.resolve();
+      return wait.then(function () { return openPort(port, 115200); });
     }).catch(function (e) {
       if (e && e.name === 'NotFoundError') return;   // 포트 선택 창을 닫음: 자동시연 그대로
       closePort(); setMode('demo');
-      note('전등에 연결하지 못했어요. 아두이노 IDE의 시리얼 모니터를 닫고 다시 눌러주세요');
+      note(e && e.name === 'InvalidStateError'
+        ? '포트가 이미 열려 있어요. 페이지를 새로고침하고 다시 눌러주세요'
+        : '전등에 연결하지 못했어요. 아두이노 IDE의 시리얼 모니터를 닫고 다시 눌러주세요');
     });
+  }
+  function retry9600() {   // 115200에서 아무 글자도 안 오면, 아두이노 코드가 9600일 수 있어 한 번 더 열어본다
+    var port = ard.port; closePort();
+    setTimeout(function () {
+      openPort(port, 9600).catch(function () { setMode('demo'); note('전등에 연결하지 못했어요. 페이지를 새로고침하고 다시 눌러주세요'); });
+    }, 300);
   }
   function startMic() {
     if (mic) { setMode('mic'); note('이 기기의 마이크로 듣는 중이에요'); return; }
@@ -947,9 +973,10 @@ body { overflow-x: clip; }
     closePort();
     if (mode === 'lamp') { setMode('demo'); note('전등 연결이 끊겨 자동시연으로 돌아왔어요'); }
   }
-  function noData() {   // 포트는 열렸는데 전등 값이 한 번도 안 옴: 다른 포트를 고른 것
-    closePort(); setMode('demo');
-    note('고른 포트에서 전등 값이 안 들어와요. 다시 눌러 usbmodem 포트를 골라주세요');
+  function noData() {   // 포트는 열렸는데 쓸 수 있는 값이 한 번도 안 옴
+    var a = ard; closePort(); setMode('demo');
+    if (a && a.alive) note('전등에서 글자는 오는데 소리 값을 못 읽었어요: "' + a.last + '" — 마주초롱등 아두이노 코드를 올렸는지 확인해주세요');
+    else note('고른 포트에서 아무것도 안 들어와요. usbmodem 포트를 골랐는지, 아두이노 코드에 Serial.begin(115200)이 있는지 확인해주세요');
   }
   $('live').addEventListener('click', function () { if ('serial' in navigator) startSerial(); else startMic(); });
   $('demo').addEventListener('click', function () { setMode('demo'); });
@@ -968,7 +995,7 @@ body { overflow-x: clip; }
     var scene = new T.Scene();
     var cam = new T.PerspectiveCamera(30, 1, 0.1, 100);
     cam.position.set(6.4, 3.4, 7.6); cam.lookAt(0, 1.85, 0);
-    scene.add(new T.HemisphereLight(0xf1ebe0, 0x201e29, 0.35));
+    scene.add(new T.HemisphereLight(0xf1ebe0, 0x1d2535, 0.35));
     var sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(4, 7, 5); scene.add(sun);
     var rim = new T.DirectionalLight(0xbfd0ff, 0.35); rim.position.set(-5, 3, -4); scene.add(rim);
     function lin(name) { return new T.Color(css(name)).convertSRGBToLinear(); }
@@ -1059,11 +1086,14 @@ body { overflow-x: clip; }
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
     if (mode === 'lamp' && ard && ard.at && now - ard.at > 3000) lost();   // 값이 3초 넘게 안 오면 연결이 끊긴 것
-    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > 10000) noData();   // 10초 동안 값이 하나도 안 오면 잘못 고른 포트 (다시 시작 + 3초 측정 시간 포함)
-    if (mode === 'lamp' && ard && ard.at) {          // 전등 센서: 밝기·길이·판단 모두 전등(아두이노) 값을 그대로
+    if (mode === 'lamp' && ard && !ard.at && !ard.alive && ard.baud === 115200 && now - ard.opened > 7000) retry9600();   // 7초 동안 글자가 하나도 없으면 9600으로 다시
+    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > (ard.baud === 115200 ? 10000 : 6000)) noData();   // 그래도 값이 없으면 안내
+    if (mode === 'lamp' && ard && ard.at) {          // 전등 센서: 소리 값은 전등 것을 그대로
       vol += (ard.vol - vol) * Math.min(1, dt * 12);
-      level += (ard.light - level) * Math.min(1, dt * 12);
-      state = ard.state;
+      if (ard.light !== null) {                       // 마주초롱등 코드: 밝기·판단도 전등 것을 그대로
+        level += (ard.light - level) * Math.min(1, dt * 12);
+        state = ard.state || 'silent';
+      } else step(dt, ard.vol);                       // 다른 코드(소리 값만 옴): 판단은 웹이 같은 규칙으로
     } else if (mode === 'lamp') {                     // 연결 직후 첫 값을 기다리는 중
       vol += (0 - vol) * Math.min(1, dt * 8);
       level = level > IDLE ? Math.max(IDLE, level - dt / DOWN) : Math.min(IDLE, level + dt / UP); state = 'silent';
