@@ -688,7 +688,7 @@ body { overflow-x: clip; }
           <thead><tr><th></th><th><span class="cr-lt__state"><b>대화</b></span></th><th><span class="cr-lt__state"><b>대화 유지</b></span></th><th><span class="cr-lt__state"><b>침묵</b></span></th><th><span class="cr-lt__state"><b>갈등</b></span></th></tr></thead>
           <tbody>
             <tr><th>CONDITION<span>조건</span></th><td>목소리 크기 ≥ 대화 기준</td><td>목소리 크기 ≥ 대화 기준 유지</td><td>목소리 크기 &lt; 대화 기준</td><td>목소리 크기 ≥ 갈등 기준이 1초 이상 지속, 또는 아주 큰 소리</td></tr>
-            <tr><th>BRIGHTNESS<span>밝기 변화</span></th><td>조금씩 올라감 (약 3초에 최대로 밝아짐)</td><td>'대화 기준'보다 낮아져도 4초는 밝게 유지</td><td>3초동안 천천히 내려감</td><td>즉시 0</td></tr>
+            <tr><th>BRIGHTNESS<span>밝기 변화</span></th><td>조금씩 올라감 (약 3초에 최대로 밝아짐)</td><td>'대화 기준'보다 낮아져도 4초는 밝게 유지</td><td>3초동안 은은한 빛까지 내려감</td><td>즉시 0</td></tr>
             <tr><th>TIME<span>걸리는 시간</span></th><td>3초</td><td>4초</td><td>3초</td><td>즉시</td></tr>
           </tbody>
         </table>
@@ -849,7 +849,7 @@ body { overflow-x: clip; }
 <script>
 (function () {
   var TALK = 25, CONFLICT = 80, BLAST = 95;                // 기준값(0–100). 아두이노 코드와 같은 값.
-  var UP = 3, KEEP = 4, DOWN = 3, HOLD = 1;   // 초. timing 토큰과 같은 값.
+  var UP = 3, KEEP = 4, DOWN = 3, HOLD = 1, IDLE = 0.12;   // 초. timing 토큰과 같은 값.
   var level = 0, keep = 0, loud = 0, state = 'silent', vol = 0, t = 0, mic = null;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -870,7 +870,7 @@ body { overflow-x: clip; }
     if (state === 'conflict' && vol >= CONFLICT) { level = 0; return; }       // 언성이 이어지는동안 꺼진 채로
     if (vol >= TALK) { state = 'talk'; keep = KEEP; level = Math.min(1, level + dt / UP); }   // 대화
     else if (keep > 0) { state = 'keep'; keep -= dt; }                                          // 대화 유지
-    else { state = 'silent'; level = Math.max(0, level - dt / DOWN); }                          // 침묵
+    else { state = 'silent'; level = level > IDLE ? Math.max(IDLE, level - dt / DOWN) : Math.min(IDLE, level + dt / UP); }   // 침묵: 은은한 빛까지
   }
   function micVol() {
     var a = mic.analyser, d = mic.data; a.getFloatTimeDomainData(d);
@@ -1066,7 +1066,7 @@ body { overflow-x: clip; }
       state = ard.state;
     } else if (mode === 'lamp') {                     // 연결 직후 첫 값을 기다리는 중
       vol += (0 - vol) * Math.min(1, dt * 8);
-      level = Math.max(0, level - dt / DOWN); state = 'silent';
+      level = level > IDLE ? Math.max(IDLE, level - dt / DOWN) : Math.min(IDLE, level + dt / UP); state = 'silent';
     } else {
       var target = mode === 'mic' && mic ? micVol() : demoVol(t);
       vol += (target - vol) * Math.min(1, dt * 8);

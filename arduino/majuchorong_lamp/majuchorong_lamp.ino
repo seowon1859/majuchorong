@@ -1,12 +1,12 @@
 /*
-  마주초롱등 — 소리 반응형 전등 (v5)
+  마주초롱등 — 소리 반응형 전등 (v6)
   ------------------------------------------------------------
   웹사이트 Arduino Logic 표와 같은 판단 로직:
 
     상황       조건                                   밝기 변화              시간
     대화       목소리 크기 >= 대화 기준                조금씩 올라감          약 3초에 최대
     대화 유지  대화 뒤 '대화 기준'보다 낮아짐           밝기 그대로 유지       4초
-    침묵       유지 시간(4초)이 지나도 조용함           천천히 내려감          3초에 0
+    침묵       유지 시간(4초)이 지나도 조용함           은은한 빛까지 내려감    3초 (IDLE_LEVEL 유지)
     갈등       목소리 크기 >= 갈등 기준이 1초 이상      즉시 0                즉시
                또는 아주 큰 소리(BLAST_TH 이상) 한 번   즉시 0                즉시
              (언성이 이어지는 동안은 계속 꺼진 채)
@@ -31,6 +31,10 @@
     3) 평소 대화가 TALK_TH(25)를 넘고, 큰 소리만 CONFLICT_TH(80)를 넘도록
        LOUD_SPAN 을 조절한다. 말해도 vol 이 잘 안 오르면 LOUD_SPAN 을 줄이고,
        작은 소리에도 너무 오르면 늘린다.
+
+  v6 고친 점
+    - 조용하거나 대화 기준보다 작은 소리일 때도 완전히 꺼지지 않고 은은한 빛(IDLE_LEVEL, 12%)을 켜둔다.
+      갈등일 때만 완전히 0으로 꺼지고, 언성이 그치면 은은한 빛으로 천천히 돌아온다.
 
   v5 고친 점
     - 대화 기준 TALK_TH 를 40 → 25 로 낮췄다 (웹사이트 표시로 약 54dB → 45dB).
@@ -62,6 +66,7 @@ const float UP_S   = 3.0;       // 0 → 최대까지 밝아지는 시간
 const float KEEP_S = 4.0;       // 대화가 끊겨도 밝기를 유지하는 시간
 const float DOWN_S = 3.0;       // 최대 → 0까지 어두워지는 시간
 const float HOLD_S = 1.0;       // 갈등으로 판단하기까지 큰 소리가 이어지는 시간
+const float IDLE_LEVEL  = 0.12; // 조용할 때 켜두는 은은한 빛 (0이면 완전히 꺼짐)
 const float START_LEVEL = 0.2;  // 대화가 시작되면 바로 이 밝기부터 (0이면 v3처럼 0에서 천천히)
 const float GAMMA = 1.6;        // 클수록 어두운 구간이 길어진다 (사람 눈 보정)
 
@@ -153,9 +158,10 @@ void step(float vol, float volNow, float dt) {
   } else if (keepLeft > 0) {                    // 대화 유지: 4초 동안 그대로
     state = KEEP;
     keepLeft -= dt;
-  } else {                                      // 침묵: 3초에 걸쳐 0으로
+  } else {                                      // 침묵: 3초에 걸쳐 은은한 빛(IDLE_LEVEL)까지
     state = SILENT;
-    level = max(0.0, level - dt / DOWN_S);
+    if (level > IDLE_LEVEL) level = max(IDLE_LEVEL, level - dt / DOWN_S);
+    else                    level = min(IDLE_LEVEL, level + dt / UP_S);   // 갈등으로 꺼진 뒤엔 천천히 은은한 빛으로
   }
 }
 
@@ -163,6 +169,7 @@ void setup() {
   pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
   calibrate();
+  level = IDLE_LEVEL;                     // 준비가 끝나면 은은한 빛으로 시작
   lastMs = millis();
 }
 
