@@ -765,7 +765,7 @@ body { overflow-x: clip; }
           <div class="cr-gauge__track">
             <div class="cr-gauge__pin"></div>
             <div class="cr-gauge__bar" id="gbar"></div>
-            <div class="cr-gauge__mk" style="left:40%"><span>대화 기준</span></div>
+            <div class="cr-gauge__mk" style="left:25%"><span>대화 기준</span></div>
             <div class="cr-gauge__mk" style="left:80%"><span>갈등 기준</span></div>
           </div>
         </div>
@@ -848,7 +848,7 @@ body { overflow-x: clip; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 (function () {
-  var TALK = 40, CONFLICT = 80, BLAST = 95;                // 기준값(0–100). 아두이노 코드와 같은 값.
+  var TALK = 25, CONFLICT = 80, BLAST = 95;                // 기준값(0–100). 아두이노 코드와 같은 값.
   var UP = 3, KEEP = 4, DOWN = 3, HOLD = 1;   // 초. timing 토큰과 같은 값.
   var level = 0, keep = 0, loud = 0, state = 'silent', vol = 0, t = 0, mic = null;
   var $ = function (id) { return document.getElementById(id); };
