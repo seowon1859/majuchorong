@@ -1,5 +1,5 @@
 /*
-  마주초롱등 — 소리 반응형 전등 (v3)
+  마주초롱등 — 소리 반응형 전등 (v4)
   ------------------------------------------------------------
   웹사이트 Arduino Logic 표와 같은 판단 로직:
 
@@ -32,6 +32,11 @@
        LOUD_SPAN 을 조절한다. 말해도 vol 이 잘 안 오르면 LOUD_SPAN 을 줄이고,
        작은 소리에도 너무 오르면 늘린다.
 
+  v4 고친 점
+    - 감마 2.2 때문에 밝기 0~30% 구간이 거의 안 보여서, 대화를 시작해도 1초 넘게 깜깜했다.
+      → 감마를 1.6으로 낮추고, 대화가 시작되면 바로 START_LEVEL(20%)부터 켜지게 했다.
+      최대 밝기까지 약 3초인 건 그대로.
+
   v2 고친 점
     - 센서(MAX9814 등)는 조용해도 p2p 가 100~200 정도로 출렁인다. v1 은 '평균+4'를 0점으로
       잡고 로그 눈금을 써서, 조용할 때의 작은 출렁임도 vol 40~60 으로 읽혀 불이 계속 켜졌다.
@@ -54,6 +59,8 @@ const float UP_S   = 3.0;       // 0 → 최대까지 밝아지는 시간
 const float KEEP_S = 4.0;       // 대화가 끊겨도 밝기를 유지하는 시간
 const float DOWN_S = 3.0;       // 최대 → 0까지 어두워지는 시간
 const float HOLD_S = 1.0;       // 갈등으로 판단하기까지 큰 소리가 이어지는 시간
+const float START_LEVEL = 0.2;  // 대화가 시작되면 바로 이 밝기부터 (0이면 v3처럼 0에서 천천히)
+const float GAMMA = 1.6;        // 클수록 어두운 구간이 길어진다 (사람 눈 보정)
 
 // ---------- 측정 ----------
 const unsigned long WINDOW_MS = 50;   // 이 시간 동안의 최대-최소 폭을 소리 크기로 쓴다
@@ -115,7 +122,7 @@ void calibrate() {
 
 // 사람 눈에 고르게 밝아지도록 감마 보정 후 PWM 출력
 void writeLight(float x) {
-  float g = pow(constrain(x, 0, 1), 2.2);
+  float g = pow(constrain(x, 0, 1), GAMMA);
   analogWrite(LED_PIN, (int)(g * 255 + 0.5));
 }
 
@@ -138,6 +145,7 @@ void step(float vol, float volNow, float dt) {
   if (vol >= TALK_TH) {                         // 대화: 약 3초에 최대
     state = TALK;
     keepLeft = KEEP_S;
+    if (level < START_LEVEL) level = START_LEVEL;   // 말을 시작하면 바로 보이게
     level = min(1.0, level + dt / UP_S);
   } else if (keepLeft > 0) {                    // 대화 유지: 4초 동안 그대로
     state = KEEP;
