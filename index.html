@@ -433,6 +433,8 @@ html { scroll-behavior: smooth; }
   .cr-sp__use { grid-column: 1 / -1; font-size: 12px; }
 }
 
+.cr-ix__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -685,7 +687,7 @@ body { overflow-x: clip; }
         <table class="cr-lt">
           <thead><tr><th></th><th><span class="cr-lt__state"><b>대화</b></span></th><th><span class="cr-lt__state"><b>대화 유지</b></span></th><th><span class="cr-lt__state"><b>침묵</b></span></th><th><span class="cr-lt__state"><b>갈등</b></span></th></tr></thead>
           <tbody>
-            <tr><th>CONDITION<span>조건</span></th><td>목소리 크기 ≥ 대화 기준</td><td>목소리 크기 ≥ 대화 기준 유지</td><td>목소리 크기 &lt; 대화 기준</td><td>목소리 크기 ≥ 갈등 기준이 1초 이상 지속</td></tr>
+            <tr><th>CONDITION<span>조건</span></th><td>목소리 크기 ≥ 대화 기준</td><td>목소리 크기 ≥ 대화 기준 유지</td><td>목소리 크기 &lt; 대화 기준</td><td>목소리 크기 ≥ 갈등 기준이 1초 이상 지속, 또는 아주 큰 소리</td></tr>
             <tr><th>BRIGHTNESS<span>밝기 변화</span></th><td>조금씩 올라감 (약 3초에 최대로 밝아짐)</td><td>'대화 기준'보다 낮아져도 4초는 밝게 유지</td><td>3초동안 천천히 내려감</td><td>즉시 0</td></tr>
             <tr><th>TIME<span>걸리는 시간</span></th><td>3초</td><td>4초</td><td>3초</td><td>즉시</td></tr>
           </tbody>
@@ -770,8 +772,11 @@ body { overflow-x: clip; }
         <ul class="cr-steps" id="steps">
           <li data-s="talk">대화</li><li data-s="silent">침묵</li><li data-s="conflict">갈등</li>
         </ul>
-        <button class="cr-btn" id="mic">대화 시작하기</button>
-        <p class="cr-ix__note">버튼을 누르고 대화를 시작해보세요</p>
+        <div class="cr-ix__btns">
+          <button class="cr-btn" id="mic">대화 시작하기</button>
+          <button class="cr-btn cr-btn--ghost" id="ard" hidden>아두이노 연결</button>
+        </div>
+        <p class="cr-ix__note" id="ixnote">버튼을 누르고 대화를 시작해보세요</p>
       </div>
     </div>
   </div>
@@ -843,7 +848,7 @@ body { overflow-x: clip; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 (function () {
-  var TALK = 40, CONFLICT = 80;                            // 기준값(0–100). 실측 후 바꾼다.
+  var TALK = 40, CONFLICT = 80, BLAST = 95;                // 기준값(0–100). 아두이노 코드와 같은 값.
   var UP = 3, KEEP = 4, DOWN = 3, HOLD = 1;   // 초. timing 토큰과 같은 값.
   var level = 0, keep = 0, loud = 0, state = 'silent', vol = 0, t = 0, mic = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -858,7 +863,8 @@ body { overflow-x: clip; }
     if (c < 16.5) return 88 + n / 2;
     return 15 + n / 3;
   }
-  function step(dt) {
+  function step(dt, now) {
+    if (now >= BLAST) { state = 'conflict'; level = 0; keep = 0; loud = HOLD; return; }   // 아주 큰 소리: 한 번만 넘어도 즉시 0
     loud = vol >= CONFLICT ? loud + dt : 0;
     if (loud >= HOLD) { state = 'conflict'; level = 0; keep = 0; return; }   // 갈등: 언성이 1초 이상이면 즉시 0
     if (state === 'conflict' && vol >= CONFLICT) { level = 0; return; }       // 언성이 이어지는동안 꺼진 채로
@@ -885,6 +891,41 @@ body { overflow-x: clip; }
   });
 
   // ---------- 3D 전등 ----------
+  // ---------- 아두이노 연결 (Web Serial: 크롬·엣지 데스크톱) ----------
+  // 아두이노가 115200으로 보내는 "p2p:.. vol:.. db:.. light:.. state:.." 줄을 읽어 화면을 그대로 움직인다.
+  var ard = null;   // { vol, light, state, at }
+  var STATES = ['silent', 'talk', 'keep', 'conflict'];
+  if ('serial' in navigator) $('ard').hidden = false;
+  $('ard').addEventListener('click', function () {
+    if (ard && ard.port) return;
+    navigator.serial.requestPort().then(function (port) {
+      return port.open({ baudRate: 115200 }).then(function () {
+        ard = { port: port, vol: 0, light: 0, state: 'silent', at: 0 };
+        $('ard').textContent = '아두이노 연결됨';
+        $('ixnote').textContent = '아두이노 센서로 들어오는 소리를 실시간으로 보여주는 중';
+        var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable);
+        var reader = dec.readable.getReader(), buf = '';
+        (function read() {
+          reader.read().then(function (r) {
+            if (r.done) return;
+            buf += r.value; var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (ln) {
+              var m = {}; ln.replace(/(\w+):(-?[\d.]+)/g, function (_, k, v) { m[k] = parseFloat(v); });
+              if (m.vol === undefined) return;
+              ard.vol = m.vol; ard.light = (m.light || 0) / 100; ard.state = STATES[m.state | 0] || 'silent'; ard.at = performance.now();
+            });
+            read();
+          }).catch(function () { lost(); });
+        })();
+      });
+    }).catch(function (e) {
+      if (e && e.name === 'NotFoundError') return;   // 포트 선택 창을 닫음
+      $('ixnote').textContent = '연결 실패: 아두이노 IDE의 시리얼 모니터를 닫고 다시 눌러주세요';
+    });
+  });
+  function lost() { ard = null; $('ard').textContent = '아두이노 연결'; $('ixnote').textContent = '연결이 끊겼어요. 다시 눌러주세요'; }
+  if ('serial' in navigator) navigator.serial.addEventListener('disconnect', function () { if (ard) lost(); });
+
   var three = null;
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim() || '#000'; }
   var MODEL = 'model/majuchorong-lamp.json';   // 렌더 버전 라이노 모델 (assets/Model/majuchorong-lamp.json)
@@ -988,9 +1029,16 @@ body { overflow-x: clip; }
   var last = performance.now();
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
-    var target = mic ? micVol() : demoVol(t);
-    vol += (target - vol) * Math.min(1, dt * 8);
-    step(dt); render(); if (three) three.draw(dt);
+    if (ard && ard.at && now - ard.at < 1500) {      // 아두이노 값이 들어오는 동안: 판단도 아두이노 것을 그대로
+      vol += (ard.vol - vol) * Math.min(1, dt * 12);
+      level += (ard.light - level) * Math.min(1, dt * 12);
+      state = ard.state;
+    } else {
+      var target = mic ? micVol() : demoVol(t);
+      vol += (target - vol) * Math.min(1, dt * 8);
+      step(dt, target);
+    }
+    render(); if (three) three.draw(dt);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
