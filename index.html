@@ -14,7 +14,7 @@
 :root{
 --hanji-100:#f5f1e9;
 --hanji-200:#eae3d6;
---night-900:#1d2535;
+--night-900:#201e29;
 --night-800:#283245;
 --night-line:#4a5568;
 --ink:#24211d;
@@ -734,7 +734,7 @@ body { overflow-x: clip; }
     </div>
     <div class="cr-guide__colors" style="margin-top:0">
         <div class="cr-chip cr-chip--grad"><div><b>Majuchorong Glow</b><small>Signature gradient · 게이지</small></div></div>
-        <div class="cr-chip" style="--c:var(--night-900);--t:var(--on-night)"><span>01</span><div><b>Night</b><i>#1D2535</i><small>Base background</small></div></div>
+        <div class="cr-chip" style="--c:var(--night-900);--t:var(--on-night)"><span>01</span><div><b>Night</b><i>#201E29</i><small>Base background</small></div></div>
         <div class="cr-chip cr-chip--line" style="--c:var(--hanji-100);--t:var(--ink)"><span>02</span><div><b>Hanji</b><i>#F5F1E9</i><small>Light surfaces</small></div></div>
         <div class="cr-chip" style="--c:var(--glow);--t:var(--ink)"><span>03</span><div><b>Glow</b><i>#E8B25C</i><small>Light source · accent</small></div></div>
         <div class="cr-chip" style="--c:var(--hong);--t:var(--on-night)"><span>04</span><div><b>Hong</b><i>#A8463B</i><small>Conflict only</small></div></div>
@@ -968,7 +968,7 @@ body { overflow-x: clip; }
     var scene = new T.Scene();
     var cam = new T.PerspectiveCamera(30, 1, 0.1, 100);
     cam.position.set(6.4, 3.4, 7.6); cam.lookAt(0, 1.85, 0);
-    scene.add(new T.HemisphereLight(0xf1ebe0, 0x1d2535, 0.35));
+    scene.add(new T.HemisphereLight(0xf1ebe0, 0x201e29, 0.35));
     var sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(4, 7, 5); scene.add(sun);
     var rim = new T.DirectionalLight(0xbfd0ff, 0.35); rim.position.set(-5, 3, -4); scene.add(rim);
     function lin(name) { return new T.Color(css(name)).convertSRGBToLinear(); }
