@@ -773,10 +773,10 @@ body { overflow-x: clip; }
           <li data-s="talk">대화</li><li data-s="silent">침묵</li><li data-s="conflict">갈등</li>
         </ul>
         <div class="cr-ix__btns">
-          <button class="cr-btn" id="mic">대화 시작하기</button>
-          <button class="cr-btn cr-btn--ghost" id="ard" hidden>아두이노 연결</button>
+          <button class="cr-btn cr-btn--ghost" id="live" aria-pressed="false">대화 시작하기</button>
+          <button class="cr-btn" id="demo" aria-pressed="true">자동시연</button>
         </div>
-        <p class="cr-ix__note" id="ixnote">버튼을 누르고 대화를 시작해보세요</p>
+        <p class="cr-ix__note" id="ixnote">자동시연 중이에요. 대화 시작하기를 누르면 전등의 소리 센서로 들어요</p>
       </div>
     </div>
   </div>
@@ -878,32 +878,30 @@ body { overflow-x: clip; }
     var db = 20 * Math.log10(Math.sqrt(sum / d.length) + 1e-6);
     return Math.max(0, Math.min(100, (db + 60) * 2.2));
   }
-  $('mic').addEventListener('click', function () {
-    if (mic) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('mic').textContent = '이 화면에서는 마이크를 쓸 수 없어요'; return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      var an = ctx.createAnalyser(); an.fftSize = 2048;
-      ctx.createMediaStreamSource(stream).connect(an);
-      mic = { analyser: an, data: new Float32Array(an.fftSize) };
-      $('mic').textContent = '듣는 중';
-    }).catch(function () { $('mic').textContent = '마이크 권한이 없어 자동 시연 중'; });
-  });
 
   // ---------- 3D 전등 ----------
-  // ---------- 아두이노 연결 (Web Serial: 크롬·엣지 데스크톱) ----------
-  // 아두이노가 115200으로 보내는 "p2p:.. vol:.. db:.. light:.. state:.." 줄을 읽어 화면을 그대로 움직인다.
-  var ard = null;   // { vol, light, state, at }
+  // ---------- 모드: 자동시연(기본) ↔ 대화 시작하기(전등의 소리 센서) ----------
+  // 대화 시작하기: 크롬·엣지 데스크톱이면 전등(아두이노)을 USB로 연결해 센서 값을 그대로 받는다(Web Serial).
+  // 아두이노가 115200으로 보내는 "p2p:.. vol:.. db:.. light:.. state:.." 줄을 읽는다.
+  // 연결할 수 없는 브라우저(사파리, 휴대폰)에서는 이 기기의 마이크로 대신 듣는다.
+  var mode = 'demo';
+  var ard = null;   // { port, reader, vol, light, state, at }
   var STATES = ['silent', 'talk', 'keep', 'conflict'];
-  if ('serial' in navigator) $('ard').hidden = false;
-  $('ard').addEventListener('click', function () {
-    if (ard && ard.port) return;
+  function note(t) { $('ixnote').textContent = t; }
+  function setMode(m) {
+    mode = m;
+    $('live').setAttribute('aria-pressed', m !== 'demo'); $('demo').setAttribute('aria-pressed', m === 'demo');
+    $('live').className = 'cr-btn' + (m !== 'demo' ? '' : ' cr-btn--ghost');
+    $('demo').className = 'cr-btn' + (m === 'demo' ? '' : ' cr-btn--ghost');
+    if (m === 'demo') note('자동시연 중이에요. 대화 시작하기를 누르면 전등의 소리 센서로 들어요');
+  }
+  function startSerial() {
+    if (ard && ard.port) { setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요'); return; }
     navigator.serial.requestPort().then(function (port) {
       return port.open({ baudRate: 115200 }).then(function () {
         ard = { port: port, vol: 0, light: 0, state: 'silent', at: 0 };
-        $('ard').textContent = '아두이노 연결됨';
-        $('ixnote').textContent = '아두이노 센서로 들어오는 소리를 실시간으로 보여주는 중';
-        var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable);
+        setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요');
+        var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(function () {});
         var reader = dec.readable.getReader(), buf = '';
         (function read() {
           reader.read().then(function (r) {
@@ -915,15 +913,31 @@ body { overflow-x: clip; }
               ard.vol = m.vol; ard.light = (m.light || 0) / 100; ard.state = STATES[m.state | 0] || 'silent'; ard.at = performance.now();
             });
             read();
-          }).catch(function () { lost(); });
+          }).catch(lost);
         })();
       });
     }).catch(function (e) {
-      if (e && e.name === 'NotFoundError') return;   // 포트 선택 창을 닫음
-      $('ixnote').textContent = '연결 실패: 아두이노 IDE의 시리얼 모니터를 닫고 다시 눌러주세요';
+      if (e && e.name === 'NotFoundError') return;   // 포트 선택 창을 닫음: 자동시연 그대로
+      note('전등에 연결하지 못했어요. 아두이노 IDE의 시리얼 모니터를 닫고 다시 눌러주세요');
     });
-  });
-  function lost() { ard = null; $('ard').textContent = '아두이노 연결'; $('ixnote').textContent = '연결이 끊겼어요. 다시 눌러주세요'; }
+  }
+  function startMic() {
+    if (mic) { setMode('mic'); note('이 기기의 마이크로 듣는 중이에요'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { note('이 화면에서는 소리를 들을 수 없어 자동시연을 계속해요'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var an = ctx.createAnalyser(); an.fftSize = 2048;
+      ctx.createMediaStreamSource(stream).connect(an);
+      mic = { analyser: an, data: new Float32Array(an.fftSize) };
+      setMode('mic'); note('이 브라우저는 전등에 연결할 수 없어 이 기기의 마이크로 듣는 중이에요');
+    }).catch(function () { note('마이크 권한이 없어 자동시연을 계속해요'); });
+  }
+  function lost() {
+    ard = null;
+    if (mode === 'lamp') { setMode('demo'); note('전등 연결이 끊겨 자동시연으로 돌아왔어요'); }
+  }
+  $('live').addEventListener('click', function () { if ('serial' in navigator) startSerial(); else startMic(); });
+  $('demo').addEventListener('click', function () { setMode('demo'); });
   if ('serial' in navigator) navigator.serial.addEventListener('disconnect', function () { if (ard) lost(); });
 
   var three = null;
@@ -1029,12 +1043,15 @@ body { overflow-x: clip; }
   var last = performance.now();
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
-    if (ard && ard.at && now - ard.at < 1500) {      // 아두이노 값이 들어오는 동안: 판단도 아두이노 것을 그대로
+    if (mode === 'lamp' && ard && ard.at && now - ard.at > 3000) lost();   // 값이 3초 넘게 안 오면 연결이 끊긴 것
+    if (mode === 'lamp' && ard && ard.at) {          // 전등 센서: 밝기·길이·판단 모두 전등(아두이노) 값을 그대로
       vol += (ard.vol - vol) * Math.min(1, dt * 12);
       level += (ard.light - level) * Math.min(1, dt * 12);
       state = ard.state;
+    } else if (mode === 'lamp') {                     // 연결 직후 첫 값을 기다리는 중
+      vol += (0 - vol) * Math.min(1, dt * 8);
     } else {
-      var target = mic ? micVol() : demoVol(t);
+      var target = mode === 'mic' && mic ? micVol() : demoVol(t);
       vol += (target - vol) * Math.min(1, dt * 8);
       step(dt, target);
     }
