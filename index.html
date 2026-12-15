@@ -895,14 +895,21 @@ body { overflow-x: clip; }
     $('demo').className = 'cr-btn' + (m === 'demo' ? '' : ' cr-btn--ghost');
     if (m === 'demo') note('자동시연 중이에요. 대화 시작하기를 누르면 전등의 소리 센서로 들어요');
   }
+  function closePort() {
+    var a = ard; ard = null;
+    if (!a) return;
+    try { if (a.reader) a.reader.cancel().catch(function () {}); } catch (e) {}
+    setTimeout(function () { try { a.port.close().catch(function () {}); } catch (e) {} }, 100);
+  }
   function startSerial() {
-    if (ard && ard.port) { setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요'); return; }
+    if (ard && ard.port && ard.at && performance.now() - ard.at < 1500) { setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요'); return; }
+    closePort();   // 값이 안 오던 연결은 닫고 포트를 다시 고르게 한다
     navigator.serial.requestPort().then(function (port) {
       return port.open({ baudRate: 115200 }).then(function () {
-        ard = { port: port, vol: 0, light: 0, state: 'silent', at: 0 };
+        ard = { port: port, vol: 0, light: 0, state: 'silent', at: 0, opened: performance.now() };
         setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요');
         var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(function () {});
-        var reader = dec.readable.getReader(), buf = '';
+        var reader = dec.readable.getReader(), buf = ''; ard.reader = reader;
         (function read() {
           reader.read().then(function (r) {
             if (r.done) return;
@@ -918,6 +925,7 @@ body { overflow-x: clip; }
       });
     }).catch(function (e) {
       if (e && e.name === 'NotFoundError') return;   // 포트 선택 창을 닫음: 자동시연 그대로
+      closePort(); setMode('demo');
       note('전등에 연결하지 못했어요. 아두이노 IDE의 시리얼 모니터를 닫고 다시 눌러주세요');
     });
   }
@@ -933,8 +941,12 @@ body { overflow-x: clip; }
     }).catch(function () { note('마이크 권한이 없어 자동시연을 계속해요'); });
   }
   function lost() {
-    ard = null;
+    closePort();
     if (mode === 'lamp') { setMode('demo'); note('전등 연결이 끊겨 자동시연으로 돌아왔어요'); }
+  }
+  function noData() {   // 포트는 열렸는데 전등 값이 한 번도 안 옴: 다른 포트를 고른 것
+    closePort(); setMode('demo');
+    note('고른 포트에서 전등 값이 안 들어와요. 다시 눌러 usbmodem 포트를 골라주세요');
   }
   $('live').addEventListener('click', function () { if ('serial' in navigator) startSerial(); else startMic(); });
   $('demo').addEventListener('click', function () { setMode('demo'); });
@@ -1044,12 +1056,14 @@ body { overflow-x: clip; }
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
     if (mode === 'lamp' && ard && ard.at && now - ard.at > 3000) lost();   // 값이 3초 넘게 안 오면 연결이 끊긴 것
+    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > 4000) noData();   // 4초 동안 값이 하나도 안 오면 잘못 고른 포트
     if (mode === 'lamp' && ard && ard.at) {          // 전등 센서: 밝기·길이·판단 모두 전등(아두이노) 값을 그대로
       vol += (ard.vol - vol) * Math.min(1, dt * 12);
       level += (ard.light - level) * Math.min(1, dt * 12);
       state = ard.state;
     } else if (mode === 'lamp') {                     // 연결 직후 첫 값을 기다리는 중
       vol += (0 - vol) * Math.min(1, dt * 8);
+      level = Math.max(0, level - dt / DOWN); state = 'silent';
     } else {
       var target = mode === 'mic' && mic ? micVol() : demoVol(t);
       vol += (target - vol) * Math.min(1, dt * 8);
