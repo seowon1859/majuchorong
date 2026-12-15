@@ -236,13 +236,14 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ========== 디자인 계기 (Background) — 레퍼런스 4의 01 DB12 S 배치 ========== */
-.cr-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 640px; }
-.cr-story__text { padding: var(--space-24) var(--space-12) var(--space-24) var(--space-12); }
+.cr-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-12); align-items: center; min-height: 640px;
+  max-width: var(--container-max); margin: 0 auto; padding: var(--space-24) var(--space-16); box-sizing: border-box; }
+.cr-story__text { padding: 0; }
 .cr-story__head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-6); align-items: start; }
 .cr-story__title { font-size: 28px; line-height: 36px; font-weight: 700; margin: 0; padding: var(--space-2) 0 var(--space-6); border-bottom: var(--hairline) solid var(--ink); }
 .cr-story__title em { font-style: normal; color: var(--ink-muted); font-weight: 600; }
 .cr-story .cr-body { font-size: 15px; line-height: 26px; }
-.cr-story__media { align-self: center; height: 560px; }
+.cr-story__media { align-self: center; height: auto; aspect-ratio: 3 / 2; }
 
 /* ========== 판단 로직 표 (LogicTable) — 레퍼런스 DB12 CORE / S 비교표 형식 ========== */
 .cr-logic { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-12); align-items: center; }
@@ -325,9 +326,9 @@ html { scroll-behavior: smooth; }
   .cr-gallery__img, .cr-gallery--strip .cr-gallery__img { --h: 420px; }
 
   .cr-intro--kw .cr-intro__name { font-size: 22px; line-height: 30px; }
-  .cr-story { grid-template-columns: 1fr; min-height: 0; }
-  .cr-story__media { order: -1; height: 360px; }
-  .cr-story__text { padding: var(--space-8) 20px var(--space-12); }
+  .cr-story { grid-template-columns: 1fr; min-height: 0; padding: var(--space-12) 20px; gap: var(--space-8); }
+  .cr-story__media { order: -1; height: auto; }
+  .cr-story__text { padding: 0; }
   .cr-story__head { grid-template-columns: 1fr; }
     .cr-story__title { font-size: 22px; line-height: 30px; }
   .cr-lt-wrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
