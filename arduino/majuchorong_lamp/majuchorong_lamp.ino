@@ -1,5 +1,5 @@
 /*
-  마주초롱등 — 소리 반응형 전등 (v6)
+  마주초롱등 — 소리 반응형 전등 (v7)
   ------------------------------------------------------------
   웹사이트 Arduino Logic 표와 같은 판단 로직:
 
@@ -31,6 +31,13 @@
     3) 평소 대화가 TALK_TH(25)를 넘고, 큰 소리만 CONFLICT_TH(80)를 넘도록
        LOUD_SPAN 을 조절한다. 말해도 vol 이 잘 안 오르면 LOUD_SPAN 을 줄이고,
        작은 소리에도 너무 오르면 늘린다.
+
+  v7 고친 점
+    - 웹사이트가 포트를 열면 아두이노가 다시 시작하며 3초 동안 '조용한 소리'를 잰다. 이때 말을 하거나
+      주변이 시끄러우면 0점(floor)이 너무 높게 잡혀 vol 이 계속 0 이었다.
+      → 0점을 v6보다 낮게 잡고(평균 + 최댓값과의 차이의 절반), 이후에도 조용할 때마다 0점을 천천히
+        다시 맞춘다(너무 높게 잡혔으면 내려오고, 주변이 시끄러워지면 조금씩 올라간다).
+    - 시리얼 한 줄에 floor 값도 같이 보낸다. 플로터에서 p2p 선이 floor 선을 넘어야 소리로 친다.
 
   v6 고친 점
     - 조용하거나 대화 기준보다 작은 소리일 때도 완전히 꺼지지 않고 은은한 빛(IDLE_LEVEL, 12%)을 켜둔다.
@@ -73,8 +80,9 @@ const float GAMMA = 1.6;        // 클수록 어두운 구간이 길어진다 (�
 // ---------- 측정 ----------
 const unsigned long WINDOW_MS = 50;   // 이 시간 동안의 최대-최소 폭을 소리 크기로 쓴다
 const float GAP_S = 0.15;             // 큰 소리 사이 아주 짧은 끊김(숨, 음절)은 이어진 것으로 본다
-int noiseFloor = 0;                   // 조용할 때 측정된 가장 큰 폭 + 여유 (시작할 때 잰다)
-const int FLOOR_MARGIN = 15;          // 0점 여유
+float noiseFloor = 0;                 // 0점: 조용할 때의 폭 + 여유 (시작할 때 재고, 이후 조용할 때 천천히 다시 맞춘다)
+float quietAvg = 0;                   // 조용할 때 폭의 평균 (계속 갱신)
+const int FLOOR_MARGIN = 10;          // 0점 여유
 float LOUD_SPAN = 400;                // 0점보다 이만큼 크면 vol 100 (센서와 공간에 맞춰 조절)
 const float SMOOTH = 0.35;            // 0~1, 작을수록 부드럽다 (50ms마다 이 비율만큼 새 값 반영)
 float env = 0;                        // 부드럽게 한 소리 폭
@@ -120,7 +128,8 @@ void calibrate() {
   }
   // 조용할 때의 출렁임은 부드럽게 하면 최댓값보다 낮아지므로, 평균과 최댓값 사이 위쪽을 0점으로
   int avg = sum / n;
-  noiseFloor = avg + (quietMax - avg) * 0.8 + FLOOR_MARGIN;
+  noiseFloor = avg + (quietMax - avg) * 0.5 + FLOOR_MARGIN;
+  quietAvg = avg;
   env = avg;
   analogWrite(LED_PIN, 0);
   Serial.print("# calibrated  avg:"); Serial.print(avg);
@@ -176,6 +185,14 @@ void setup() {
 void loop() {
   int p2p = readPeakToPeak();             // 약 50ms 걸린다
   env += (p2p - env) * SMOOTH;            // 부드럽게
+
+  // 0점 다시 맞추기: 0점 근처나 아래의 소리(=조용함)만 써서 평균을 천천히 따라간다
+  if (env < noiseFloor + 20) {
+    float k = (env < noiseFloor - 20) ? 0.05 : 0.01;     // 0점이 너무 높으면 약 1초, 아니면 약 5초에 걸쳐 따라감
+    quietAvg += (env - quietAvg) * k;
+    float target = quietAvg * 1.25 + FLOOR_MARGIN;        // 조용할 때 평균보다 25% + 여유 위
+    noiseFloor += (target - noiseFloor) * k;
+  }
   float vol = toVolume(env);
   float volNow = toVolume(p2p);           // 순간 값 (아주 큰 소리 판단용)
 
@@ -188,6 +205,7 @@ void loop() {
 
   // 시리얼 플로터용: 원래 폭, 소리 크기, 두 기준선, 밝기(0~100)
   Serial.print("p2p:");       Serial.print(p2p);
+  Serial.print(" floor:");    Serial.print(noiseFloor, 0);
   Serial.print(" vol:");      Serial.print(vol, 1);
   Serial.print(" db:");       Serial.print(30 + vol * 0.6, 0);   // 웹사이트 '현재 데시벨'과 같은 눈금 (추정값)
   Serial.print(" talk:");     Serial.print(TALK_TH, 0);
