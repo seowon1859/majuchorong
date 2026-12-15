@@ -907,7 +907,8 @@ body { overflow-x: clip; }
     navigator.serial.requestPort().then(function (port) {
       return port.open({ baudRate: 115200 }).then(function () {
         ard = { port: port, vol: 0, light: 0, state: 'silent', at: 0, opened: performance.now() };
-        setMode('lamp'); note('전등의 소리 센서로 듣는 중이에요');
+        // 포트를 열면 아두이노 우노가 다시 시작된다(약 1.5초) → 3초 동안 주변 소음을 잰 뒤에 값을 보내기 시작한다
+        setMode('lamp'); note('전등을 준비하는 중이에요. 3초 동안 조용히 해주세요');
         var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(function () {});
         var reader = dec.readable.getReader(), buf = ''; ard.reader = reader;
         (function read() {
@@ -915,8 +916,10 @@ body { overflow-x: clip; }
             if (r.done) return;
             buf += r.value; var lines = buf.split('\n'); buf = lines.pop();
             lines.forEach(function (ln) {
+              if (ln.trim()) ard.alive = performance.now();
               var m = {}; ln.replace(/(\w+):(-?[\d.]+)/g, function (_, k, v) { m[k] = parseFloat(v); });
               if (m.vol === undefined) return;
+              if (!ard.at) note('전등의 소리 센서로 듣는 중이에요');
               ard.vol = m.vol; ard.light = (m.light || 0) / 100; ard.state = STATES[m.state | 0] || 'silent'; ard.at = performance.now();
             });
             read();
@@ -1056,7 +1059,7 @@ body { overflow-x: clip; }
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
     if (mode === 'lamp' && ard && ard.at && now - ard.at > 3000) lost();   // 값이 3초 넘게 안 오면 연결이 끊긴 것
-    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > 4000) noData();   // 4초 동안 값이 하나도 안 오면 잘못 고른 포트
+    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > 10000) noData();   // 10초 동안 값이 하나도 안 오면 잘못 고른 포트 (다시 시작 + 3초 측정 시간 포함)
     if (mode === 'lamp' && ard && ard.at) {          // 전등 센서: 밝기·길이·판단 모두 전등(아두이노) 값을 그대로
       vol += (ard.vol - vol) * Math.min(1, dt * 12);
       level += (ard.light - level) * Math.min(1, dt * 12);
