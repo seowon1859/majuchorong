@@ -626,6 +626,47 @@ html.cr-splash-on { overflow: hidden; }
   .cr-splash__now { top: 60%; }
 }
 
+/* ========== 큰 이미지: 사진이 화면 끝까지 닿게 (2026-12 개편) ========== */
+/* --edge = 본문 칸 바깥 여백(화면 끝까지의 거리). 사진에 음수 여백으로 주면 화면 끝에 닿는다 */
+.cr-screen > * { --edge: max(var(--space-16), calc((100cqw - var(--container-max)) / 2 + var(--space-16))); }
+@container screen (min-width: 768px) {
+  /* 디자인 계기: 사진이 오른쪽 끝까지, 화면 높이에 가깝게 */
+  .cr-story { max-width: none; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); min-height: min(calc(100svh - 56px), 920px);
+    padding: var(--space-16) 0 var(--space-16) var(--edge); }
+  .cr-story__media { aspect-ratio: auto; height: min(80svh, 840px); }
+  /* 키워드: 디테일 사진 두 장이 오른쪽 끝까지 */
+  .cr-kd__shots .cr-gallery__img { --h: min(68svh, 640px); }
+  /* CMF: 사진 줄이 오른쪽 끝까지 */
+  .cr-cmf__row { min-height: 230px; }
+  .cr-cmf__row > img { height: 230px; }
+  /* 렌더링·인터랙션 샷: 사진 줄이 양쪽 끝까지 */
+  .cr-screen.is-night .cr-gallery__row { margin-left: calc(-1 * var(--edge)); margin-right: calc(-1 * var(--edge)); }
+  .cr-screen.is-night .cr-gallery__img { height: min(74svh, 720px) !important; }
+  .cr-screen.is-night .cr-gallery__item:first-child .cr-cap { padding-left: var(--space-6); }
+  .cr-screen.is-night .cr-gallery__item:last-child .cr-cap { padding-right: var(--space-6); }
+}
+@container screen (min-width: 1024px) {
+  .cr-kd__shots, .cr-cmf__rows { margin-right: calc(-1 * var(--edge)); }
+  .cr-kd__shots figure:last-child .cr-cap { padding-right: var(--space-6); }
+  .cr-kd { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; }
+}
+@container screen (min-width: 768px) and (max-width: 1023px) {
+  .cr-kd__shots, .cr-cmf__rows { margin-left: calc(-1 * var(--space-12)); margin-right: calc(-1 * var(--space-12)); }
+}
+@container screen (max-width: 767px) {
+  .cr-story__media { margin: calc(-1 * var(--space-12)) -20px 0; height: 62svh; }
+  .cr-kd__shots, .cr-cmf__rows { margin-left: -20px; margin-right: -20px; }
+  .cr-kd__shots .cr-gallery__img { --h: 360px; }
+  .cr-kd__shots .cr-cap, .cr-cmf__rows .cr-cap { padding: 0 20px; }
+}
+
+/* ========== 글자와 그림이 날아온다 (스크롤해서 화면에 들어올 때) ========== */
+/* 글자: 아래에서 떠오르며 또렷해짐 · 그림: 닿아 있는 화면 끝 쪽에서 미끄러져 들어옴 (방향은 reveal.js가 정함) */
+html.cr-fly-on .cr-fly { opacity: 0; transform: translate3d(var(--fx, 0), var(--fy, 44px), 0) scale(var(--fs, 1)); filter: blur(6px);
+  transition: opacity 1s ease var(--fd, 0s), transform 1.25s cubic-bezier(.16, .84, .3, 1) var(--fd, 0s), filter 1s ease var(--fd, 0s); }
+html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) { html.cr-fly-on .cr-fly { opacity: 1; transform: none; filter: none; transition: none; } }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -1497,6 +1538,47 @@ body { overflow-x: clip; }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+})();
+</script>
+<script>(function () {   // 글자와 그림이 날아온다: 스크롤해서 화면에 들어오는 순간 한 번
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var TEXT = 'h1, h2, h3, p, ul, dl, table, .cr-kd__idx, .cr-cat, .cr-shots__tabs, .cr-lt-wrap, .cr-sw';
+  var PIC = 'figure, .cr-intro__media, .cr-story__media, .cr-cmf__row > img, .cr-dims__fig';
+  var items = [];
+  document.querySelectorAll('section.cr-screen').forEach(function (sec) {
+    if (sec.closest('#splash')) return;
+    var found = Array.prototype.slice.call(sec.querySelectorAll(PIC + ', ' + TEXT));
+    found.forEach(function (n) {
+      for (var p = n.parentElement; p && p !== sec; p = p.parentElement) if (found.indexOf(p) >= 0) return;   // 바깥 덩어리만 (사진 속 캡션은 사진과 함께)
+      if (n.closest('.cr-nav, .cr-ix__live, button')) return;
+      n.classList.add('cr-fly'); n._pic = n.matches(PIC); items.push(n);
+    });
+  });
+  document.documentElement.classList.add('cr-fly-on');
+  function aim(n) {   // 그림은 닿아 있는 화면 끝 쪽에서, 아니면 아래에서 조금 작게
+    if (!n._pic) return;
+    var r = n.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    if (r.right >= W - 2 && r.left > 2) { n.style.setProperty('--fx', '16vw'); n.style.setProperty('--fy', '0px'); }
+    else if (r.left <= 2 && r.right < W - 2) { n.style.setProperty('--fx', '-16vw'); n.style.setProperty('--fy', '0px'); }
+    else { n.style.setProperty('--fy', '90px'); n.style.setProperty('--fs', '.94'); }
+  }
+  function start() {
+    items.forEach(aim);
+    var io = new IntersectionObserver(function (es) {
+      var k = 0;
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.style.setProperty('--fd', Math.min(k++, 7) * 0.09 + 's');   // 같이 들어온 것끼리 차례로
+        e.target.classList.add('is-in'); io.unobserve(e.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (n) { io.observe(n); });
+  }
+  (function wait() {   // 시작 화면이 사라진 뒤에 날아오기 시작
+    if (document.getElementById('splash')) return setTimeout(wait, 150);
+    requestAnimationFrame(start);
+  })();
 })();
 </script>
 </body>
