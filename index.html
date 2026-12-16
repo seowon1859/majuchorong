@@ -528,75 +528,86 @@ html.cr-splash-on { overflow: hidden; }
 .cr-splash { cursor: pointer; }
 .cr-splash__skip { z-index: 5; }
 
-/* 시작 화면 2장: 초롱과 제목이 사라지고 → 눈보라 치는 한옥 마당 → 옛 이야기와 대화 → 어두워짐 → 하지만 → 휴대폰을 보는 손 → 밝아짐 */
+/* 시작 화면 2장: 초롱과 제목이 사라지고 → 눈보라 치는 한옥 마당 → 옛 이야기(가운데) → 말이 양옆에서 나타났다 힘없이 사라짐 → 하지만 */
 .cr-splash__stage, .cr-splash__rise, .cr-splash__words, .cr-splash__halo { transition: opacity 1s ease, transform 1.2s ease; }
 .cr-splash.is-snow .cr-splash__stage, .cr-splash.is-snow .cr-splash__rise, .cr-splash.is-snow .cr-splash__words { opacity: 0; transform: translateY(-4vh); }
 .cr-splash.is-snow .cr-splash__halo { opacity: 0 !important; animation: none; }
-.cr-splash__snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 2s ease; }
+.cr-splash__snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 .cr-splash.is-snow .cr-splash__snow { opacity: 1; }
-.cr-splash.is-snow.is-dark .cr-splash__snow { opacity: 0; }
+.cr-splash.is-snow.is-dim .cr-splash__snow { opacity: .6; }
+.cr-splash.is-flash .cr-splash__snow { opacity: 0 !important; transition-duration: .5s; }
 .cr-splash__scene { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; }
 .cr-splash__scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cr-splash__scene::after { content: ""; position: absolute; inset: 0; }
-/* 한옥 마당: 서서히 나타나 살짝 다가오고, 대화가 사라질 때 어둠 속으로 */
-.cr-splash__scene--hanok { transform: scale(1.08); }
-.cr-splash__scene--hanok img { object-position: 50% 30%; filter: brightness(1.05); transition: filter 2.4s ease; }
-.cr-splash__scene--hanok::after { background: linear-gradient(90deg, rgba(8, 8, 11, .82) 0%, rgba(8, 8, 11, .62) 34%, rgba(8, 8, 11, .1) 66%, rgba(8, 8, 11, 0) 100%); }
+.cr-splash__scene--hanok { z-index: 2; overflow: hidden; transform: scale(1.08); }
+.cr-splash__scene--hanok img { object-position: 50% 30%; filter: brightness(.9); transition: filter 2.4s ease; }
+.cr-splash__scene--hanok::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(8, 8, 11, .62) 0%, rgba(8, 8, 11, .38) 60%, rgba(8, 8, 11, .2) 100%); transition: opacity .6s ease; }
 .cr-splash.is-snow .cr-splash__scene--hanok { opacity: 1; transform: none; transition: opacity 2.6s ease 1.4s, transform 9s cubic-bezier(.2, .7, .3, 1) 1.4s; }
-.cr-splash.is-snow.is-dim .cr-splash__scene--hanok img { filter: brightness(.45); }
-.cr-splash.is-snow.is-dark .cr-splash__scene--hanok { opacity: 0; transition: opacity 1.8s ease; }
-/* 휴대폰을 보는 손: 어둡게 나타났다가 '각자의 전등' 뒤에 밝아진다 */
-.cr-splash__scene--phone img { object-position: 50% 68%; filter: brightness(.32) saturate(.7); transform: scale(1.06); transition: filter 2.6s ease, transform 8s cubic-bezier(.2, .7, .3, 1); }
-.cr-splash__scene--phone::after { background: linear-gradient(180deg, rgba(8, 8, 11, .72) 0%, rgba(8, 8, 11, .3) 38%, rgba(8, 8, 11, 0) 60%); transition: opacity 2.6s ease; }
-.cr-splash.is-phone .cr-splash__scene--phone { opacity: 1; transition: opacity 2s ease; }
-.cr-splash.is-phone .cr-splash__scene--phone img { transform: none; }
-.cr-splash.is-bright .cr-splash__scene--phone img { filter: brightness(1.08) saturate(1.05); }
-.cr-splash.is-bright .cr-splash__scene--phone::after { opacity: .75; }
+.cr-splash.is-snow.is-dim .cr-splash__scene--hanok img { filter: brightness(.55); }
 
-/* 옛 이야기 + 대화: 아래쪽이 고정된 기둥이라 새 말풍선이 생기면 위의 글이 밀려 올라간다 */
-.cr-splash__talk { position: absolute; z-index: 2; left: clamp(24px, 8vw, 128px); bottom: 44%; width: min(520px, calc(100% - 48px)); pointer-events: none; }
-.cr-splash__feed { display: flex; flex-direction: column; }
-.cr-splash__line { margin: 0; font-family: var(--font-title, serif); font-weight: 700; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.55; color: #f6f1e8;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, .6); word-break: keep-all; opacity: 0; transform: translateY(0); filter: blur(0); transition: opacity 1s ease, transform 1.2s ease, filter 1s ease; }
+/* 옛 이야기: 가운데 */
+.cr-splash__line { position: absolute; z-index: 4; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(760px, calc(100% - 48px)); margin: 0; text-align: center; pointer-events: none;
+  font-family: var(--font-title, serif); font-weight: 700; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.6; color: #f6f1e8; word-break: keep-all;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .7); text-wrap: balance; opacity: 0; transition: opacity 1.6s ease, filter 1.6s ease; }
 .cr-splash__line.is-on { opacity: 1; }
+.cr-splash__line.is-gone { opacity: 0; filter: blur(6px); }
 .cr-splash__caret { display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.12em; background: #ffe7bd; animation: crCaret 1s steps(1) infinite; }
 .is-typed > .cr-splash__caret { animation: crCaret 1s steps(1) 2 forwards; }
 @keyframes crCaret { 50% { opacity: 0; } 100% { opacity: 0; } }
-.cr-splash__msg { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .9s cubic-bezier(.2, .7, .2, 1); }
-.cr-splash__msg > .cr-splash__bubble { overflow: hidden; min-height: 0; }
-.cr-splash__msg.is-on { grid-template-rows: 1fr; }
-.cr-splash__bubble { margin: 0; display: inline-flex; align-items: center; justify-self: start; max-width: 84%; box-sizing: border-box;
-  font-size: clamp(15px, 1.15vw, 17px); line-height: 1.5; word-break: keep-all;
-  opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .3, 1), filter 1s ease; }
-.cr-splash__msg.is-on .cr-splash__bubble { opacity: 1; transform: none; margin-top: var(--space-5); padding: 12px 18px; }
-.cr-splash__msg.is-left .cr-splash__bubble { background: rgba(246, 241, 232, .92); color: #24211d; border-radius: 18px 18px 18px 4px; }
-.cr-splash__msg.is-right .cr-splash__bubble { justify-self: end; background: #ffd89a; color: #2a1f12; border-radius: 18px 18px 4px 18px; box-shadow: 0 0 24px rgba(255, 186, 96, .35); }
-.cr-splash__say { display: none; }
-.cr-splash__msg.is-said .cr-splash__say { display: inline; animation: crFade .4s ease-out both; }
-.cr-splash__msg.is-said .cr-splash__dots { display: none; }
-.cr-splash__dots { display: inline-flex; gap: 4px; padding: 6px 2px; }
-.cr-splash__dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .35; animation: crDot 1s ease-in-out infinite; }
-.cr-splash__dots i:nth-child(2) { animation-delay: .15s; } .cr-splash__dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes crDot { 0%, 100% { opacity: .25; transform: none; } 40% { opacity: .85; transform: translateY(-3px); } }
-.cr-splash__line.is-gone, .cr-splash__msg.is-gone .cr-splash__bubble { opacity: 0; transform: translateY(-16px); filter: blur(8px); transition: opacity 1.2s ease, transform 1.4s ease, filter 1.2s ease; }
+/* 말: 왼쪽·오른쪽에서 스르르 나타났다가, 힘없이 가라앉으며 흐려진다 */
+.cr-splash__voice { position: absolute; z-index: 4; top: 60%; margin: 0; max-width: 40vw; pointer-events: none; word-break: keep-all;
+  font-family: var(--font-title, serif); font-size: clamp(18px, 1.7vw, 24px); line-height: 1.5; color: rgba(255, 231, 189, .95); text-shadow: 0 1px 14px rgba(0, 0, 0, .75);
+  opacity: 0; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.2, .7, .3, 1), filter 2.4s ease; }
+.cr-splash__voice.is-left { left: clamp(24px, 12vw, 200px); transform: translateX(-60px); }
+.cr-splash__voice.is-right { right: clamp(24px, 12vw, 200px); top: 68%; text-align: right; transform: translateX(60px); }
+.cr-splash__voice.is-on { opacity: 1; transform: none; }
+.cr-splash__voice.is-gone { opacity: 0; transform: translateY(14px); filter: blur(5px); transition: opacity 2.4s ease-in, transform 2.6s ease-in, filter 2.4s ease-in; }
 
 /* 하지만 */
-.cr-splash__but { position: absolute; z-index: 2; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%); text-align: center; pointer-events: none;
-  font-family: var(--font-title, serif); font-weight: 700; font-size: clamp(30px, 3.4vw, 46px); color: #f6f1e8; letter-spacing: .06em;
+.cr-splash__but { position: absolute; z-index: 4; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%); text-align: center; pointer-events: none;
+  font-family: var(--font-title, serif); font-weight: 700; font-size: clamp(30px, 3.4vw, 46px); color: #f6f1e8; letter-spacing: .06em; text-shadow: 0 1px 16px rgba(0, 0, 0, .7);
   opacity: 0; filter: blur(6px); transition: opacity 1.4s ease, filter 1.4s ease; }
 .cr-splash.is-but .cr-splash__but { opacity: 1; filter: blur(0); }
-.cr-splash.is-phone .cr-splash__but { opacity: 0; filter: blur(6px); transition-duration: 1s; }
+.cr-splash.is-flash .cr-splash__but { opacity: 0; transition-duration: .3s; }
 
-/* 지금: 각자의 전등 */
-.cr-splash__now { position: absolute; z-index: 2; left: 0; right: 0; top: 14%; padding: 0 24px; text-align: center; pointer-events: none; }
+/* 3장: 사진 찍듯 번쩍(밝아졌다 어두워짐) → 한옥 사진이 작아지며 휴대폰 속으로 */
+.cr-splash__flash { position: absolute; inset: 0; z-index: 6; background: #fff; opacity: 0; pointer-events: none; }
+.cr-splash.is-flash .cr-splash__flash { animation: crFlash 1.1s ease-out forwards; }
+@keyframes crFlash { 0% { opacity: 0; } 8% { opacity: .95; } 22% { opacity: .9; } 60% { opacity: .15; } 72% { opacity: .0; } 100% { opacity: 0; } }
+.cr-splash.is-flash .cr-splash__scene--hanok img { filter: brightness(1.05); transition: filter .2s ease; }
+.cr-splash.is-flash .cr-splash__scene--hanok::after { opacity: 0; }
+.cr-splash.is-phone .cr-splash__scene--hanok { border-radius: 40px; box-shadow: 0 0 0 10px #f6f1e8, 0 20px 60px rgba(0, 0, 0, .6);
+  transition: transform 1.9s cubic-bezier(.6, 0, .25, 1), opacity .5s ease 1.6s, border-radius 1.9s ease, box-shadow 1.9s ease; }
+.cr-splash.is-inphone .cr-splash__scene--hanok { opacity: 0; }
+/* 휴대폰을 보는 사람: 휴대폰 불빛이 숨 쉬듯 밝아졌다 어두워진다 */
+.cr-splash__scene--phone img { object-position: 50% 50%; filter: brightness(.7); transition: filter 2s ease; }
+.cr-splash.is-phone .cr-splash__scene--phone { opacity: 1; transition: opacity 1.4s ease .2s; }
+.cr-splash.is-inphone .cr-splash__scene--phone img { filter: brightness(1); }
+.cr-splash__glow { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(235, 244, 255, .95) 0%, rgba(190, 215, 255, .55) 18%, rgba(140, 175, 255, .18) 45%, rgba(120, 160, 255, 0) 70%); }
+.cr-splash.is-inphone .cr-splash__glow { animation: crBreath 2.6s ease-in-out infinite; }
+@keyframes crBreath { 0%, 100% { opacity: .25; transform: translate(-50%, -50%) scale(.85); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
+.cr-splash__now { position: absolute; z-index: 4; left: 0; right: 0; top: 12%; padding: 0 24px; text-align: center; pointer-events: none; transition: opacity .8s ease; }
 .cr-splash__now p { margin: 0; opacity: 0; word-break: keep-all; text-shadow: 0 1px 16px rgba(0, 0, 0, .65); }
 .cr-splash__now p.is-on { opacity: 1; }
 .cr-splash__now-a { font-family: var(--font-title, serif); font-weight: 700; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.45; color: #f6f1e8; }
 .cr-splash__now-b { margin-top: var(--space-5) !important; font-family: var(--font-title, serif); font-size: clamp(18px, 1.7vw, 24px); color: #ffe7bd; letter-spacing: .04em; }
+
+/* 4장: 휴대폰 화면으로 확대되며 불빛이 커져 화면을 가득 채운다 → 키워드 화면 */
+.cr-splash__white { position: absolute; inset: 0; z-index: 7; background: var(--hanji-100, #f6f1e8); opacity: 0; pointer-events: none; }
+.cr-splash.is-zoom .cr-splash__scene--phone { transition: transform 2.6s cubic-bezier(.55, 0, .3, 1); }
+.cr-splash.is-zoom .cr-splash__glow { animation: crGlowGrow 2.6s ease-in forwards; }
+@keyframes crGlowGrow { from { opacity: .8; transform: translate(-50%, -50%) scale(1); } to { opacity: 1; transform: translate(-50%, -50%) scale(3); } }
+.cr-splash.is-zoom .cr-splash__scene--phone img { filter: brightness(1.6); transition: filter 2.4s ease-in; }
+.cr-splash.is-zoom .cr-splash__white { opacity: 1; transition: opacity 1.3s ease-in 1.3s; }
+.cr-splash.is-zoom .cr-splash__now, .cr-splash.is-zoom .cr-splash__hint { opacity: 0 !important; }
+.cr-splash.is-zoom .cr-splash__skip { opacity: 0; }
 @media (max-width: 767px) {
-  .cr-splash__talk { left: 24px; bottom: 30%; }
-  .cr-splash__scene--hanok::after { background: linear-gradient(0deg, rgba(8, 8, 11, .9) 0%, rgba(8, 8, 11, .7) 55%, rgba(8, 8, 11, .15) 85%, rgba(8, 8, 11, 0) 100%); }
-  .cr-splash__now { top: 11%; }
+  .cr-splash__line { top: 36%; }
+  .cr-splash__voice { max-width: 70vw; }
+  .cr-splash__voice.is-left { left: 24px; top: 56%; }
+  .cr-splash__voice.is-right { right: 24px; top: 66%; }
+  .cr-splash__scene--phone img { object-position: 55% 50%; }
+  .cr-splash__now { top: 9%; }
 }
 
 html { scroll-padding-top: 72px; }
@@ -677,48 +688,49 @@ body { overflow-x: clip; }
     <p class="cr-splash__tag">서로 마주할 때 비로소 밝아지는 빛</p>
   </div>
 
-  <!-- 2장(스크롤하면): 눈보라 치는 한옥 마당 → 옛 이야기가 타자 치듯 → 대화 말풍선 → 하나씩 사라지며 어두워짐
-       → '하지만' → 밤에 휴대폰을 보는 손 → '우리는 이제 각자의 전등을 갖고 살아간다.' → 밝아지며 '대화는 잊어버리고..' -->
+  <!-- 2장(스크롤하면): 눈보라 치는 한옥 마당 → 옛 이야기(가운데, 타자) → 왼쪽·오른쪽에서 말이 나타났다 힘없이 사라짐 → '하지만'
+       3장(스크롤하면): 사진 찍듯 번쩍 → 한옥 사진이 휴대폰 속으로 → 휴대폰 불빛이 숨 쉬듯 → '각자의 전등' → '대화는 잊어버리고..'
+       4장(스크롤하면): 휴대폰 화면으로 확대되며 불빛이 화면을 가득 채움 → 키워드 화면 -->
+  <div class="cr-splash__scene cr-splash__scene--phone" aria-hidden="true"><img src="img/phone-man.jpg" alt=""><div class="cr-splash__glow"></div></div>
   <div class="cr-splash__scene cr-splash__scene--hanok" aria-hidden="true"><img src="img/hanok-snow.jpg" alt=""></div>
-  <div class="cr-splash__scene cr-splash__scene--phone" aria-hidden="true"><img src="img/phone-night.jpg" alt=""></div>
-  <div class="cr-splash__talk">
-    <div class="cr-splash__feed">
-      <p class="cr-splash__line" data-text="가로등이 없던 옛날엔 등불이 있어야만 서로를 만나러 갈 수 있었다"></p>
-      <div class="cr-splash__msg is-left"><p class="cr-splash__bubble"><span class="cr-splash__dots"><i></i><i></i><i></i></span><span class="cr-splash__say">빛이 있으니 자주 볼 수 있어 좋아요</span></p></div>
-      <div class="cr-splash__msg is-right"><p class="cr-splash__bubble"><span class="cr-splash__dots"><i></i><i></i><i></i></span><span class="cr-splash__say">우리 자주 만나요</span></p></div>
-    </div>
-  </div>
+  <p class="cr-splash__line" data-text="가로등이 없던 옛날엔 등불이 있어야만 서로를 만나러 갈 수 있었다"></p>
+  <p class="cr-splash__voice is-left">빛이 있으니 자주 볼 수 있어 좋아요</p>
+  <p class="cr-splash__voice is-right">우리 자주 만나요</p>
   <p class="cr-splash__but">하지만</p>
   <div class="cr-splash__now">
     <p class="cr-splash__now-a" data-text="우리는 이제 각자의 전등을 갖고 살아간다."></p>
     <p class="cr-splash__now-b" data-text="대화는 잊어버리고.."></p>
   </div>
+  <div class="cr-splash__flash" aria-hidden="true"></div>
+  <div class="cr-splash__white" aria-hidden="true"></div>
   <canvas class="cr-splash__snow" aria-hidden="true"></canvas>
   <div class="cr-splash__hint" aria-hidden="true"><span>스크롤</span><i></i></div>
   <button class="cr-splash__skip" type="button">건너뛰기</button>
 </div>
 
 <script>(function () {   // 시작 화면 1장: 검은 화면 → 화면 절반 크기의 청사초롱이 떠오르며 윗면→옆면→밑면 → 작아지며 제목이 촛불처럼 날아옴
-  //            2장(스크롤): 눈보라 치는 한옥 마당 → 옛 이야기(타자) → 대화 말풍선 → 사라지며 어두워짐 → '하지만'
-  //                        → 휴대폰을 보는 손 → '우리는 이제 각자의 전등을 갖고 살아간다.' → 밝아지며 '대화는 잊어버리고..' → 스크롤하면 사이트
+  //            2장(스크롤): 눈보라 치는 한옥 마당 → 옛 이야기(가운데, 타자) → 말이 왼쪽·오른쪽에서 나타났다 힘없이 사라짐 → '하지만'
+  //            3장(스크롤): 사진 찍듯 번쩍 → 한옥 사진이 휴대폰 속으로 → 휴대폰 불빛이 숨 쉬듯 → '각자의 전등' → '대화는 잊어버리고..'
+  //            4장(스크롤): 휴대폰 화면으로 확대, 불빛이 화면을 가득 채우며 밝아짐 → 키워드 화면
   var el = document.getElementById('splash'); if (!el) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var map = document.getElementById('cr-flame-map'), done = false, t0 = 0, lamp = null, snow = null;
   var stage = 0, lastStep = 0, hintTimer = 0, storyDone = false, timers = [];
   document.documentElement.classList.add('cr-splash-on');
-  function finish(fast) {
+  function finish(fast, target) {
     if (done) return; done = true;
     el.classList.add('is-go', 'is-out'); if (fast) el.classList.add('is-fast');
     document.documentElement.classList.remove('cr-splash-on');
+    if (target) { var y = target.getBoundingClientRect().top + window.scrollY - 72; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }
     timers.forEach(clearTimeout); setTimeout(function () { if (lamp) lamp.stop(); if (snow) snow.stop(); el.remove(); }, fast ? 450 : 1000);
-    window.removeEventListener('wheel', onWheel); window.removeEventListener('keydown', onKey);
+    window.removeEventListener('wheel', onWheel); window.removeEventListener('resize', placeGlow); window.removeEventListener('keydown', onKey);
     window.removeEventListener('touchstart', onTouchStart); window.removeEventListener('touchend', onTouchEnd);
     el.removeEventListener('click', onClick);
   }
   function hint(ms) { clearTimeout(hintTimer); el.classList.remove('is-hint'); hintTimer = setTimeout(function () { el.classList.add('is-hint'); }, ms); }
   function next() {   // 스크롤 한 번에 한 장씩
     var now = performance.now(); if (now - lastStep < 900) return; lastStep = now;
-    if (stage === 0) toSnow(); else if (storyDone) finish(false);
+    if (stage === 0) toSnow(); else if (!storyDone) return; else if (stage === 1) toPhone(); else if (stage === 2) toKeyword();
   }
   function at(sec, fn) { timers.push(setTimeout(function () { if (!done) fn(); }, sec * 1000)); }
   function type(node, cps, then) {   // 타자 치듯 한 글자씩, 끝에 커서가 깜빡인다
@@ -733,25 +745,51 @@ body { overflow-x: clip; }
     })();
   }
   function toSnow() {
-    stage = 1; el.classList.add('is-go', 'is-snow');
+    stage = 1; storyDone = false; el.classList.add('is-go', 'is-snow');
     snow = snowfall(el.querySelector('.cr-splash__snow'));
     setTimeout(function () { if (lamp && !done) { lamp.stop(); lamp = null; } }, 1300);
     clearTimeout(hintTimer); el.classList.remove('is-hint');
     var q = function (s) { return el.querySelector(s); };
-    var msgs = el.querySelectorAll('.cr-splash__msg');
-    at(2.8, function () { type(q('.cr-splash__line'), 16); });                       // 옛 이야기 (약 2.6초)
-    at(6.4, function () { msgs[0].classList.add('is-on'); });                           // 대화가 이어지며 위로 밀려 올라간다
-    at(7.3, function () { msgs[0].classList.add('is-said'); });
-    at(8.2, function () { msgs[1].classList.add('is-on'); });
-    at(9.0, function () { msgs[1].classList.add('is-said'); });
-    at(10.8, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-dim'); });   // 하나씩 사라지며 어두워진다
-    at(11.4, function () { msgs[0].classList.add('is-gone'); });
-    at(12.0, function () { msgs[1].classList.add('is-gone'); el.classList.add('is-dark'); });
-    at(13.6, function () { el.classList.add('is-but'); });                              // 하지만
-    at(15.6, function () { el.classList.add('is-phone'); });                            // 휴대폰을 보는 손
-    at(16.8, function () { type(q('.cr-splash__now-a'), 14); });
-    at(19.8, function () { el.classList.add('is-bright'); });                           // 모든 게 밝아지며
-    at(20.8, function () { type(q('.cr-splash__now-b'), 6, function () { storyDone = true; hint(1200); }); });
+    at(2.8, function () { type(q('.cr-splash__line'), 16); });                        // 옛 이야기 (가운데, 약 2.6초)
+    at(6.2, function () { q('.cr-splash__voice.is-left').classList.add('is-on'); });     // 왼쪽에서 나타났다가
+    at(8.4, function () { q('.cr-splash__voice.is-left').classList.add('is-gone'); });   //   힘없이 사라짐
+    at(9.2, function () { q('.cr-splash__voice.is-right').classList.add('is-on'); });    // 오른쪽에서 나타났다가
+    at(11.4, function () { q('.cr-splash__voice.is-right').classList.add('is-gone'); }); //   힘없이 사라짐
+    at(12.6, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-dim'); });
+    at(14.2, function () { el.classList.add('is-but'); storyDone = true; hint(1400); }); // 하지만
+  }
+  function phoneSpot() {   // 사진(2048×1536, object-fit: cover) 속 휴대폰 화면 위치를 화면 좌표로
+    var img = el.querySelector('.cr-splash__scene--phone img'), W = el.clientWidth, H = el.clientHeight;
+    var sc = Math.max(W / 2048, H / 1536), op = getComputedStyle(img).objectPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
+    var ox = (W - 2048 * sc) * (isNaN(op[0]) ? .5 : op[0]), oy = (H - 1536 * sc) * (isNaN(op[1]) ? .5 : op[1]);
+    return { x: ox + 1150 * sc, y: oy + 588 * sc, s: sc, W: W, H: H };
+  }
+  function placeGlow() {
+    var p = phoneSpot(), g = el.querySelector('.cr-splash__glow');
+    g.style.left = p.x + 'px'; g.style.top = (p.y - 14 * p.s) + 'px'; g.style.width = g.style.height = (420 * p.s) + 'px';
+  }
+  function toPhone() {   // 사진 찍듯 번쩍 → 한옥 사진이 작아지며 휴대폰 화면 속으로
+    stage = 2; storyDone = false; clearTimeout(hintTimer); el.classList.remove('is-hint');
+    placeGlow(); window.addEventListener('resize', placeGlow);
+    el.classList.add('is-flash');
+    var hanok = el.querySelector('.cr-splash__scene--hanok');
+    at(0.55, function () {
+      var p = phoneSpot(), k = (78 * p.s) / p.W;   // 휴대폰 화면 너비만큼
+      hanok.style.transformOrigin = '0 0';
+      hanok.style.transform = 'translate(' + (p.x - p.W * k / 2) + 'px,' + (p.y - p.H * k / 2) + 'px) rotate(-14deg) scale(' + k + ')';
+      el.classList.add('is-phone');
+    });
+    at(2.4, function () { el.classList.add('is-inphone'); });
+    at(3.2, function () { type(el.querySelector('.cr-splash__now-a'), 14); });
+    at(6.4, function () { type(el.querySelector('.cr-splash__now-b'), 6, function () { storyDone = true; hint(1200); }); });
+  }
+  function toKeyword() {   // 휴대폰 화면으로 다가가며 불빛이 화면을 가득 채우고 → 키워드 화면
+    stage = 3; storyDone = false; clearTimeout(hintTimer); el.classList.remove('is-hint');
+    var p = phoneSpot(), ph = el.querySelector('.cr-splash__scene--phone');
+    ph.style.transformOrigin = p.x + 'px ' + p.y + 'px';
+    el.classList.add('is-zoom');
+    ph.style.transform = 'translate(' + (p.W / 2 - p.x) + 'px,' + (p.H / 2 - p.y) + 'px) scale(9)';   // 휴대폰 화면이 가운데로 오며 확대
+    at(2.6, function () { finish(false, document.querySelector('[data-label="Keyword 01"]')); });
   }
   var wheelSum = 0, wheelT = 0, touchY = null;
   function onWheel(e) { var now = performance.now(); if (now - wheelT > 300) wheelSum = 0; wheelT = now; wheelSum += e.deltaY; if (wheelSum > 40) { wheelSum = 0; next(); } }
