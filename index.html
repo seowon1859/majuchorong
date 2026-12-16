@@ -667,6 +667,32 @@ html.cr-fly-on .cr-fly { opacity: 0; transform: translate3d(var(--fx, 0), var(--
 html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) { html.cr-fly-on .cr-fly { opacity: 1; transform: none; filter: none; transition: none; } }
 
+/* ========== 오른쪽 그림이 화면 위아래로 꽉 차게 (상단바 아래부터 화면 끝까지) ========== */
+/* 한 화면 = 화면 높이 - 상단바. 오른쪽 그림은 위·아래·오른쪽 끝에 닿고, 왼쪽 글은 가운데. 사진 설명은 사진 위에 얹는다 */
+@container screen (min-width: 1024px) {
+  .cr-intro { min-height: calc(100svh - var(--nav-height)); }
+  /* 디자인 계기 */
+  .cr-story { min-height: calc(100svh - var(--nav-height)); padding-top: 0; padding-bottom: 0; align-items: stretch; }
+  .cr-story__text { align-self: center; padding: var(--space-16) 0; }
+  .cr-story__media { height: auto; min-height: 100%; align-self: stretch; }
+  /* 키워드 · CMF: 바깥 칸의 위아래 여백을 없애고 그림 칸을 화면 높이만큼 */
+  .cr-inner:has(> .cr-kd), .cr-inner:has(> .cr-cmf) { padding-top: 0; padding-bottom: 0; position: relative; }
+  .cr-kd, .cr-cmf { min-height: calc(100svh - var(--nav-height)); align-items: stretch; }
+  .cr-kd > div:first-child, .cr-cmf > div:first-child { align-self: center; padding: var(--space-16) 0; }
+  .cr-kd__shots { align-self: stretch; grid-template-rows: 100%; }
+  .cr-kd__shots figure { position: relative; height: 100%; }
+  .cr-kd__shots .cr-gallery__img { --h: 100%; height: 100%; }
+  .cr-kd__shots .cr-cap, .cr-kd__shots figure:last-child .cr-cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: var(--space-16) var(--space-6) var(--space-6); color: #fff; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .55)); }
+  .cr-kd__shots .cr-cap p { color: rgba(255, 255, 255, .82); }
+  /* CMF: 세 줄이 화면 높이를 나눠 갖는다. 'Colour, Material & Finish'는 왼쪽 위에 */
+  .cr-inner:has(> .cr-cmf) > .cr-credit { position: absolute; top: var(--space-12); left: var(--space-16); margin: 0; }
+  .cr-cmf__rows { align-self: stretch; height: calc(100svh - var(--nav-height)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .cr-cmf__row > * { min-height: 0; overflow: hidden; }
+  .cr-cmf__row { min-height: 0; }
+  .cr-cmf__row > img { height: 100%; min-height: 0; }
+}
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
