@@ -536,7 +536,7 @@ html.cr-splash-on { overflow: hidden; }
 .cr-splash.is-snow .cr-splash__snow { opacity: 1; }
 .cr-splash.is-snow.is-dim .cr-splash__snow { opacity: .6; }
 .cr-splash.is-flash .cr-splash__snow { opacity: .6; }
-.cr-splash.is-phone .cr-splash__snow { opacity: 0 !important; transition: opacity 2s ease; }
+.cr-splash.is-phone .cr-splash__snow { opacity: 0 !important; transition: opacity 2.2s ease, transform 1s ease; }
 .cr-splash__scene { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; }
 .cr-splash__scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cr-splash__scene--hanok { z-index: 2; overflow: hidden; transform: scale(1.08); }
@@ -576,10 +576,13 @@ html.cr-splash-on { overflow: hidden; }
 @keyframes crFlash { 0% { opacity: 0; } 8% { opacity: .95; } 22% { opacity: .9; } 60% { opacity: .15; } 72% { opacity: .0; } 100% { opacity: 0; } }
 .cr-splash.is-flash .cr-splash__scene--hanok img { filter: brightness(.95) saturate(.9); transition: filter .2s ease; }
 .cr-splash.is-flash .cr-splash__scene--hanok::after { opacity: .5; }
-.cr-splash.is-phone .cr-splash__scene--hanok { opacity: 0; transition: opacity 2.2s ease; }
+.cr-splash.is-photo .cr-splash__scene--hanok, .cr-splash.is-photo .cr-splash__snow { transform: scale(.8) rotate(-1deg); transition: transform 1s cubic-bezier(.2, .8, .25, 1), opacity 1.4s ease; }
+.cr-splash.is-photo .cr-splash__scene--hanok { box-shadow: 0 0 0 12px #f6f1e8, 0 30px 80px rgba(0, 0, 0, .7); }
+.cr-splash.is-photo .cr-splash__snow { opacity: 1; }
+.cr-splash.is-phone .cr-splash__scene--hanok { opacity: 0; transition: opacity 2.2s ease, transform 1s ease; }
 /* 휴대폰을 보는 사람: 휴대폰 불빛이 숨 쉬듯 밝아졌다 어두워진다 */
 .cr-splash__scene--phone img { object-position: 50% 50%; filter: brightness(.7); transition: filter 2s ease; }
-.cr-splash.is-phone .cr-splash__scene--phone { opacity: 1; transition: opacity 2.2s ease .4s; }
+.cr-splash.is-phone .cr-splash__scene--phone { opacity: 1; transition: opacity 2.2s ease .4s, transform 1.8s cubic-bezier(.45, 0, .25, 1); }
 .cr-splash.is-inphone .cr-splash__scene--phone img { filter: brightness(1); }
 .cr-splash__glow { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; opacity: 0; pointer-events: none;
   background: radial-gradient(circle, rgba(235, 244, 255, .95) 0%, rgba(190, 215, 255, .55) 18%, rgba(140, 175, 255, .18) 45%, rgba(120, 160, 255, 0) 70%); }
@@ -598,6 +601,11 @@ html.cr-splash-on { overflow: hidden; }
 @keyframes crGlowGrow { from { opacity: .8; transform: translate(-50%, -50%) scale(1); } to { opacity: 1; transform: translate(-50%, -50%) scale(3); } }
 .cr-splash.is-zoom .cr-splash__scene--phone img { filter: brightness(1.6); transition: filter 2.4s ease-in; }
 .cr-splash.is-zoom .cr-splash__white { opacity: 1; transition: opacity 1.3s ease-in 1.3s; }
+/* 시선이 살짝 아래로: 사람과 첫 문장이 위로 밀려 올라가고 그 아래에 '대화는 잊어버리고..' */
+.cr-splash__scene--phone, .cr-splash__now { transition: transform 1.8s cubic-bezier(.45, 0, .25, 1), opacity .8s ease; }
+.cr-splash.is-lower .cr-splash__scene--phone { transform: translateY(-9vh) scale(1.2); }
+.cr-splash.is-lower .cr-splash__now { transform: translateY(-9vh); }
+.cr-splash__now-b { min-height: 1.5em; }
 .cr-splash.is-zoom .cr-splash__now, .cr-splash.is-zoom .cr-splash__hint { opacity: 0 !important; }
 .cr-splash.is-zoom .cr-splash__skip { opacity: 0; }
 @media (max-width: 767px) {
@@ -767,16 +775,19 @@ body { overflow-x: clip; }
   function placeGlow() {
     var p = phoneSpot(), g = el.querySelector('.cr-splash__glow');
     g.style.left = p.x + 'px'; g.style.top = (p.y - 14 * p.s) + 'px'; g.style.width = g.style.height = (490 * p.s) + 'px';
+    el.querySelector('.cr-splash__scene--phone').style.transformOrigin = p.x + 'px ' + p.y + 'px';   // 시선 이동·확대의 중심 = 휴대폰
   }
   function toPhone() {   // 사진 찍듯 번쩍 → 멈춘 한옥 장면(눈 포함)이 그대로 서서히 사라지고 → 휴대폰을 보는 사람
     if (stage !== 1) return;
     stage = 2; storyDone = false; clearTimeout(hintTimer); el.classList.remove('is-hint');
     placeGlow(); window.addEventListener('resize', placeGlow);
     el.classList.add('is-flash');
-    at(1.0, function () { el.classList.add('is-phone'); });
-    at(3.0, function () { el.classList.add('is-inphone'); });
-    at(3.8, function () { type(el.querySelector('.cr-splash__now-a'), 14); });
-    at(7.0, function () { type(el.querySelector('.cr-splash__now-b'), 6, function () { storyDone = true; hint(1200); }); });
+    at(0.35, function () { el.classList.add('is-photo'); });                 // 찍힌 사진처럼 화면의 80%로 한 번 더 보여주고
+    at(2.9, function () { el.classList.add('is-phone'); });                  // 그대로 서서히 사라짐 → 휴대폰을 보는 사람
+    at(4.9, function () { el.classList.add('is-inphone'); });
+    at(5.5, function () { type(el.querySelector('.cr-splash__now-a'), 14); });
+    at(8.8, function () { el.classList.add('is-lower'); });                  // 시선이 살짝 아래로 내려가며
+    at(9.8, function () { type(el.querySelector('.cr-splash__now-b'), 6, function () { storyDone = true; hint(1200); }); });
   }
   function toKeyword() {   // 휴대폰 화면으로 다가가며 불빛이 화면을 가득 채우고 → 키워드 화면
     stage = 3; storyDone = false; clearTimeout(hintTimer); el.classList.remove('is-hint');
