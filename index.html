@@ -542,21 +542,23 @@ html.cr-splash-on { overflow: hidden; }
 .cr-splash__scene--hanok { z-index: 2; overflow: hidden; transform: scale(1.08); }
 .cr-splash__scene--hanok img { object-position: 50% 30%; filter: brightness(.9); transition: filter 2.4s ease; }
 .cr-splash__scene--hanok::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(8, 8, 11, .62) 0%, rgba(8, 8, 11, .38) 60%, rgba(8, 8, 11, .2) 100%); transition: opacity .6s ease; }
-.cr-splash.is-snow .cr-splash__scene--hanok { opacity: 1; transform: none; transition: opacity 3.4s ease 2.2s, transform 14s cubic-bezier(.2, .7, .3, 1) 2.2s; }
+.cr-splash.is-hanok .cr-splash__scene--hanok { opacity: 1; transform: none; transition: opacity 3s ease, transform 14s cubic-bezier(.2, .7, .3, 1); }
 .cr-splash.is-snow.is-dim .cr-splash__scene--hanok img { filter: brightness(.55); }
 
 /* 옛 이야기: 가운데 */
 .cr-splash__line { position: absolute; z-index: 4; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(760px, calc(100% - 48px)); margin: 0; text-align: center; pointer-events: none;
   font-family: var(--font-title, serif); font-weight: 700; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.6; color: #f6f1e8; word-break: keep-all;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, .7); text-wrap: balance; opacity: 0; transition: opacity 1.6s ease, filter 1.6s ease; }
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .7); opacity: 0; transition: opacity 1.6s ease, filter 1.6s ease; }
 .cr-splash__line.is-on { opacity: 1; }
 .cr-splash__line.is-gone { opacity: 0; filter: blur(6px); }
 .cr-splash__caret { display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.12em; background: #ffe7bd; animation: crCaret 1s steps(1) infinite; }
 .is-typed > .cr-splash__caret { animation: crCaret 1s steps(1) 2 forwards; }
+.cr-splash__ch { opacity: 0; }
+.cr-splash__ch.is-in { opacity: 1; }
 @keyframes crCaret { 50% { opacity: 0; } 100% { opacity: 0; } }
 /* 말: 왼쪽·오른쪽에서 스르르 나타났다가, 힘없이 가라앉으며 흐려진다 */
 .cr-splash__voice { position: absolute; z-index: 4; top: 60%; margin: 0; max-width: 40vw; pointer-events: none; word-break: keep-all;
-  font-family: var(--font-title, serif); font-size: clamp(18px, 1.7vw, 24px); line-height: 1.5; color: rgba(255, 231, 189, .95); text-shadow: 0 1px 14px rgba(0, 0, 0, .75);
+  font-family: var(--font-title, serif); font-size: clamp(21px, 2.1vw, 30px); line-height: 1.5; color: rgba(255, 231, 189, .95); text-shadow: 0 1px 14px rgba(0, 0, 0, .75);
   opacity: 0; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.2, .7, .3, 1), filter 2.4s ease; }
 .cr-splash__voice.is-left { left: clamp(24px, 12vw, 200px); transform: translateX(-60px); }
 .cr-splash__voice.is-right { right: clamp(24px, 12vw, 200px); top: 68%; text-align: right; transform: translateX(60px); }
@@ -609,7 +611,7 @@ html.cr-splash-on { overflow: hidden; }
 .cr-splash.is-zoom .cr-splash__now, .cr-splash.is-zoom .cr-splash__hint { opacity: 0 !important; }
 .cr-splash.is-zoom .cr-splash__skip { opacity: 0; }
 @media (max-width: 767px) {
-  .cr-splash__line { top: 36%; }
+  .cr-splash__line { top: 36%; width: calc(100% - 32px); font-size: 18px; }
   .cr-splash__voice { max-width: 70vw; }
   .cr-splash__voice.is-left { left: 24px; top: 56%; }
   .cr-splash__voice.is-right { right: 24px; top: 66%; }
@@ -647,7 +649,7 @@ body { overflow-x: clip; }
        3장(스크롤하면): 휴대폰 쪽으로 다가가며 불빛이 화면을 채움 → 키워드 화면 -->
   <div class="cr-splash__scene cr-splash__scene--phone" aria-hidden="true"><img src="img/phone-man.jpg" alt=""><div class="cr-splash__glow"></div></div>
   <div class="cr-splash__scene cr-splash__scene--hanok" aria-hidden="true"><img src="img/hanok-snow.jpg" alt=""></div>
-  <p class="cr-splash__line" data-text="가로등이 없던 옛날엔 등불이 있어야만 서로를 만나러 갈 수 있었다"></p>
+  <p class="cr-splash__line" data-text="가로등이 없던 옛날엔 등불이 있어야만|서로를 만나러 갈 수 있었다"></p>
   <p class="cr-splash__voice is-left">빛이 있으니 자주 볼 수 있어 좋아요</p>
   <p class="cr-splash__voice is-right">우리 자주 만나요</p>
   <p class="cr-splash__but">하지만</p>
@@ -687,14 +689,20 @@ body { overflow-x: clip; }
     if (stage === 0) toSnow(); else if (!storyDone) return; else if (stage === 1) toPhone(); else if (stage === 2) toKeyword();
   }
   function at(sec, fn) { timers.push(setTimeout(function () { if (!done) fn(); }, sec * 1000)); }
-  function type(node, cps, then) {   // 타자 치듯 한 글자씩, 끝에 커서가 깜빡인다
-    var text = node.getAttribute('data-text'), i = 0, caret = document.createElement('span');
-    caret.className = 'cr-splash__caret'; node.textContent = ''; node.appendChild(document.createTextNode('')); node.appendChild(caret);
+  function type(node, cps, then) {   // 타자 치듯 한 글자씩, 끝에 커서가 깜빡인다. '|'는 줄바꿈: 첫 줄을 다 친 뒤 둘째 줄로 넘어가 친다
+    // 글 전체를 미리 자리 잡아 두고(투명) 한 글자씩 보이게 해서, 치는 도중에 줄이 바뀌거나 글자가 밀리지 않는다
+    var text = node.getAttribute('data-text'), chars = [], caret = document.createElement('span'), i = 0;
+    node.textContent = '';
+    text.split('|').forEach(function (line, li) {
+      if (li) node.appendChild(document.createElement('br'));
+      Array.from(line).forEach(function (c) { var sp = document.createElement('span'); sp.className = 'cr-splash__ch'; sp.textContent = c; node.appendChild(sp); chars.push(sp); });
+    });
+    caret.className = 'cr-splash__caret'; node.insertBefore(caret, chars[0]);
     node.classList.add('is-on');
     (function step() {
       if (done) return;
-      node.firstChild.nodeValue = text.slice(0, ++i);
-      if (i < text.length) timers.push(setTimeout(step, 1000 / cps * (text[i - 1] === ' ' ? .6 : 1) * (.8 + Math.random() * .4)));
+      var sp = chars[i++]; sp.classList.add('is-in'); sp.parentNode.insertBefore(caret, sp.nextSibling);
+      if (i < chars.length) timers.push(setTimeout(step, 1000 / cps * (sp.textContent === ' ' ? .6 : 1) * (.8 + Math.random() * .4) + (chars[i].previousSibling && chars[i].previousSibling.nodeName === 'BR' ? 380 : 0)));
       else { node.classList.add('is-typed'); if (then) then(); }
     })();
   }
@@ -703,14 +711,15 @@ body { overflow-x: clip; }
     snow = snowfall(el.querySelector('.cr-splash__snow'));
     clearTimeout(hintTimer); el.classList.remove('is-hint');
     var q = function (s) { return el.querySelector(s); };
-    at(5.5, function () { type(q('.cr-splash__line'), 16); });                        // 옛 이야기 (눈 내리는 마당을 충분히 보여준 뒤)
-    at(8.9, function () { q('.cr-splash__voice.is-left').classList.add('is-on'); });     // 왼쪽에서 나타났다가
-    at(11.1, function () { q('.cr-splash__voice.is-left').classList.add('is-gone'); });   //   힘없이 사라짐
-    at(11.9, function () { q('.cr-splash__voice.is-right').classList.add('is-on'); });    // 오른쪽에서 나타났다가
-    at(14.1, function () { q('.cr-splash__voice.is-right').classList.add('is-gone'); }); //   힘없이 사라짐
-    at(15.3, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-dim'); });
-    at(16.9, function () { el.classList.add('is-but'); if (snow) snow.freeze(); });      // 하지만 — 눈이 그 자리에 딱 멈춘다
-    at(18.9, toPhone);                                                                   // 2초 뒤 저절로 다음 장
+    at(4.2, function () { type(q('.cr-splash__line'), 16); });                        // 눈만 내리는 화면을 충분히 보여준 뒤 대표 문구
+    at(7.6, function () { el.classList.add('is-hanok'); });                             // 말이 나올 때 뒤로 한옥 마당이 나타난다
+    at(8.6, function () { q('.cr-splash__voice.is-left').classList.add('is-on'); });     // 왼쪽에서 나타났다가
+    at(10.8, function () { q('.cr-splash__voice.is-left').classList.add('is-gone'); });  //   힘없이 사라짐
+    at(11.6, function () { q('.cr-splash__voice.is-right').classList.add('is-on'); });   // 오른쪽에서 나타났다가
+    at(13.8, function () { q('.cr-splash__voice.is-right').classList.add('is-gone'); }); //   힘없이 사라짐
+    at(15.0, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-dim'); });
+    at(16.6, function () { el.classList.add('is-but'); if (snow) snow.freeze(); });      // 하지만 — 눈이 그 자리에 딱 멈춘다
+    at(18.6, toPhone);                                                                   // 2초 뒤 저절로 다음 장
   }
   function phoneSpot() {   // 사진(2390×1792, object-fit: cover) 속 휴대폰 화면 위치를 화면 좌표로
     var img = el.querySelector('.cr-splash__scene--phone img'), W = el.clientWidth, H = el.clientHeight;
