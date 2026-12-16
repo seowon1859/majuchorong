@@ -694,7 +694,7 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
 }
 
 /* ========== LightMorph: 전등의 빛이 펼쳐져 렌더링 샷이 되는 스크롤 장면 ========== */
-.cr-morph { height: 420svh; position: relative; background: var(--night-900); }
+.cr-morph { height: 340svh; position: relative; background: var(--night-900); }
 .cr-morph.is-off { display: none; }
 .cr-morph__pin { position: sticky; top: var(--nav-height); height: calc(100svh - var(--nav-height)); overflow: hidden;
   background: radial-gradient(ellipse 50% 60% at 50% 48%, rgba(255, 190, 110, .10), rgba(255, 190, 110, 0) 70%); }
@@ -725,6 +725,58 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
 .cr-splash.is-blackdone .cr-splash__scene--phone { visibility: hidden; }
 .cr-splash.is-blackdone .cr-splash__glow { animation: none; }
 
+/* ========== 시작 화면: 청사초롱을 움직여 주변을 밝히기 ========== */
+.cr-splash { cursor: default; }
+.cr-splash__scene--hanok, .cr-splash.is-hanok .cr-splash__scene--hanok { transform: none; }
+.cr-splash.is-hanok .cr-splash__scene--hanok { opacity: 1; transition: opacity 1.2s ease; }
+.cr-splash__line { top: 20%; }
+/* 초롱: 은은한 빛 번짐과 함께 나타나 매달린 듯 살랑 흔들린다. 잡고 양옆으로 옮긴다 */
+.cr-splash__lamp { position: absolute; z-index: 5; left: 50%; top: 56%; width: 150px; height: 262px; transform: translate(-50%, -50%);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity 1.8s ease, filter 1.4s ease; outline: none; }
+.cr-splash__lamp::before { content: ""; position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 200, 130, .30) 0%, rgba(255, 170, 90, .12) 35%, rgba(255, 160, 80, 0) 65%); }
+.cr-splash.is-lamp .cr-splash__lamp { opacity: 1; }
+.cr-splash.is-drag .cr-splash__lamp { cursor: grabbing; }
+.cr-splash__sway { width: 100%; height: 100%; transform-origin: 50% 4%; animation: crLampSway 3.4s ease-in-out infinite alternate; }
+.cr-splash.is-drag .cr-splash__sway { animation-duration: 1.2s; }
+.cr-splash__sway svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 18px rgba(255, 180, 100, .55)); }
+.cr-splash__core { animation: crCore 2.6s ease-in-out infinite; }
+@keyframes crLampSway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes crCore { 0%, 100% { opacity: .85; } 40% { opacity: 1; } 70% { opacity: .78; } }
+/* 초롱 둘레: 눈이 내리지 않고, 뒤가 흐릿하게 */
+.cr-splash__clear { position: absolute; z-index: 4; left: 50%; top: 56%; width: 300px; height: 300px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask: radial-gradient(circle, #000 30%, rgba(0, 0, 0, .6) 50%, transparent 70%); mask: radial-gradient(circle, #000 30%, rgba(0, 0, 0, .6) 50%, transparent 70%);
+  opacity: 0; transition: opacity 1.8s ease; }
+.cr-splash.is-lamp .cr-splash__clear { opacity: 1; }
+/* 안내 */
+.cr-splash__ask { position: absolute; z-index: 5; left: 0; right: 0; bottom: 11%; margin: 0; text-align: center; pointer-events: none;
+  font-family: var(--font-title, serif); font-size: clamp(16px, 1.4vw, 20px); color: rgba(255, 231, 189, .92); text-shadow: 0 1px 12px rgba(0, 0, 0, .7);
+  opacity: 0; transform: translateY(10px); transition: opacity 1s ease, transform 1s ease; }
+.cr-splash__arr { display: inline-block; margin: 0 14px; font-size: 1.3em; opacity: .7; animation: crArrL 1.6s ease-in-out infinite; }
+.cr-splash__arr:last-child { animation-name: crArrR; }
+@keyframes crArrL { 50% { transform: translateX(-6px); opacity: 1; } }
+@keyframes crArrR { 50% { transform: translateX(6px); opacity: 1; } }
+.cr-splash.is-ask .cr-splash__ask { opacity: 1; transform: none; }
+.cr-splash.is-ask.is-touched .cr-splash__ask { opacity: 0; transition-duration: .6s; }
+/* 세 군데를 밝히면: 초롱만 남고 모두 어두워짐 → 촛불처럼 흔들리다 빛을 잃고 사라짐 */
+.cr-splash.is-dark .cr-splash__line, .cr-splash.is-dark .cr-splash__voice { opacity: 0 !important; transition: opacity 1.4s ease; }
+.cr-splash.is-flicker .cr-splash__sway svg { animation: crCandle 2.4s linear forwards; }
+.cr-splash.is-flicker .cr-splash__sway { animation: crLampSway .5s ease-in-out infinite alternate; }
+.cr-splash.is-flicker .cr-splash__lamp::before { animation: crCandleGlow 2.4s linear forwards; }
+@keyframes crCandle { 0% { filter: drop-shadow(0 0 18px rgba(255, 180, 100, .55)) brightness(1); } 10% { filter: drop-shadow(0 0 8px rgba(255, 180, 100, .3)) brightness(.7); }
+  18% { filter: drop-shadow(0 0 22px rgba(255, 180, 100, .6)) brightness(1.1); } 30% { filter: drop-shadow(0 0 6px rgba(255, 180, 100, .25)) brightness(.6); }
+  38% { filter: drop-shadow(0 0 16px rgba(255, 180, 100, .5)) brightness(.95); } 52% { filter: drop-shadow(0 0 4px rgba(255, 180, 100, .2)) brightness(.5); }
+  60% { filter: drop-shadow(0 0 12px rgba(255, 180, 100, .4)) brightness(.8); } 75% { filter: drop-shadow(0 0 3px rgba(255, 180, 100, .15)) brightness(.45); }
+  82% { filter: drop-shadow(0 0 8px rgba(255, 180, 100, .3)) brightness(.6); } 100% { filter: drop-shadow(0 0 0 rgba(255, 180, 100, 0)) brightness(.35); } }
+@keyframes crCandleGlow { 0% { opacity: 1; } 10% { opacity: .5; } 18% { opacity: 1; } 30% { opacity: .4; } 38% { opacity: .85; } 52% { opacity: .3; } 60% { opacity: .65; } 75% { opacity: .2; } 82% { opacity: .4; } 100% { opacity: 0; } }
+.cr-splash.is-lampout .cr-splash__lamp { opacity: 0; filter: brightness(.3); transition: opacity 1.4s ease, filter 1.4s ease; }
+.cr-splash.is-lampout .cr-splash__clear { opacity: 0; }
+@media (max-width: 767px) { .cr-splash__lamp { width: 110px; height: 192px; } .cr-splash__lamp::before { width: 320px; height: 320px; } }
+.cr-splash.is-snow .cr-splash__voice.is-left { top: 33%; }
+.cr-splash.is-snow .cr-splash__voice.is-right { top: 39%; }
+@media (max-width: 767px) { .cr-splash.is-snow .cr-splash__voice.is-left { top: 31%; } .cr-splash.is-snow .cr-splash__voice.is-right { top: 37%; } }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -750,49 +802,59 @@ body { overflow-x: clip; }
 </head>
 <body>
 <div class="cr-splash" id="splash" role="dialog" aria-label="마주초롱등 시작 화면">
-  <!-- 1장: 눈보라 → 대표 문구(타자) → 깜깜한 한옥 마당에 불빛이 하나둘 → 말이 왼쪽·오른쪽에서 나타났다 힘없이 사라짐 → 마당이 컬러에서 흑백으로
-       2장(스크롤하면): 빛 상자(도형)들이 스쳐 지나가며 장면이 바뀜 → 휴대폰을 보는 사람 → '각자의 전등' → 화면이 검게 → '대화는 잊어버리고..'
-       3장(스크롤하면): 한지색으로 밝아지며 키워드 화면 -->
-  <div class="cr-splash__scene cr-splash__scene--phone" aria-hidden="true"><img src="img/phone-man.jpg" alt=""><div class="cr-splash__glow"></div></div>
+  <!-- 눈 내리는 검은 화면 → 청사초롱이 나타나 살랑 흔들림(둘레엔 눈이 내리지 않고 흐릿) → 대표 문구 → '청사초롱을 움직여 주변을 밝혀주세요'
+       → 초롱을 잡고 양옆으로 옮기면 그 둘레의 한옥 마당이 밝아짐. 밝힌 자리마다 불빛이 남고, 첫째·둘째 자리에서 말이 나타났다 사라짐
+       → 세 군데를 밝히면 초롱만 남고 모두 어두워짐 → 초롱이 촛불처럼 흔들리다 빛을 잃고 사라짐 → 한지색으로 밝아지며 첫 화면 -->
   <div class="cr-splash__scene cr-splash__scene--hanok" aria-hidden="true"><img src="img/hanok-snow.jpg" alt=""><canvas class="cr-splash__dark"></canvas></div>
+  <canvas class="cr-splash__snow" aria-hidden="true"></canvas>
+  <div class="cr-splash__clear" aria-hidden="true"></div>
   <p class="cr-splash__line" data-text="가로등이 없던 옛날엔 등불이 있어야만|서로를 만나러 갈 수 있었다"></p>
   <p class="cr-splash__voice is-left">빛이 있으니 자주 볼 수 있어 좋아요</p>
   <p class="cr-splash__voice is-right">우리 자주 만나요</p>
-  <div class="cr-splash__now">
-    <p class="cr-splash__now-a" data-text="우리는 이제 각자의 전등을 갖고 살아간다."></p>
-    <p class="cr-splash__now-b" data-text="대화는 잊어버리고.."></p>
+  <div class="cr-splash__lamp" role="slider" aria-label="청사초롱 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+    <div class="cr-splash__sway">
+      <svg viewBox="0 0 120 210" width="120" height="210" aria-hidden="true">
+        <defs>
+          <linearGradient id="cr-lp-red" x1="0" x2="1"><stop offset="0" stop-color="#9e2114"/><stop offset=".45" stop-color="#ff5a3a"/><stop offset=".55" stop-color="#ff6a45"/><stop offset="1" stop-color="#9e2114"/></linearGradient>
+          <linearGradient id="cr-lp-blue" x1="0" x2="1"><stop offset="0" stop-color="#16278a"/><stop offset=".45" stop-color="#3f62ff"/><stop offset=".55" stop-color="#4a6cff"/><stop offset="1" stop-color="#16278a"/></linearGradient>
+          <radialGradient id="cr-lp-core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd08a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M60 2 v18" stroke="#2a2016" stroke-width="2.5"/>
+        <circle cx="60" cy="8" r="6" fill="none" stroke="#2a2016" stroke-width="2.5"/>
+        <rect x="26" y="20" width="68" height="10" rx="2" fill="#3a2a1c"/>
+        <rect x="24" y="30" width="72" height="66" fill="url(#cr-lp-red)"/>
+        <rect x="24" y="96" width="72" height="72" fill="url(#cr-lp-blue)"/>
+        <ellipse class="cr-splash__core" cx="60" cy="98" rx="30" ry="58" fill="url(#cr-lp-core)"/>
+        <path d="M24 30 v138 M96 30 v138 M42 30 v138 M78 30 v138" stroke="rgba(30,18,10,.35)" stroke-width="1.5"/>
+        <rect x="26" y="168" width="68" height="10" rx="2" fill="#3a2a1c"/>
+        <path d="M60 178 v12 M54 190 h12 M56 190 l-3 18 M60 190 v18 M64 190 l3 18" stroke="#c23a24" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
   </div>
-  <canvas class="cr-splash__rush" aria-hidden="true"></canvas>
+  <p class="cr-splash__ask"><span class="cr-splash__arr">‹</span>청사초롱을 움직여 주변을 밝혀주세요<span class="cr-splash__arr">›</span></p>
   <div class="cr-splash__white" aria-hidden="true"></div>
-  <canvas class="cr-splash__snow" aria-hidden="true"></canvas>
-  <div class="cr-splash__hint" aria-hidden="true"><span>스크롤</span><i></i></div>
   <button class="cr-splash__skip" type="button">건너뛰기</button>
 </div>
 
-<script>(function () {   // 시작 화면 1장: 검은 화면에 눈보라 → 대표 문구(타자) → 한옥 마당에 불빛이 하나둘 밝아오며 일부만 보임
-  //                     → 말이 왼쪽·오른쪽에서 나타났다 힘없이 사라짐 → 마당이 컬러에서 흑백으로
-  //            2장(스크롤): 빛 상자(도형)들이 스쳐 지나가며 장면이 바뀜 → 휴대폰을 보는 사람, 불빛이 숨 쉬듯
-  //                     → '우리는 이제 각자의 전등을 갖고 살아간다.' → 화면이 검게 → '대화는 잊어버리고..'
-  //            3장(스크롤): 한지색으로 밝아지며 키워드 화면
+<script>(function () {   // 시작 화면: 눈 내리는 검은 화면 → 청사초롱이 나타나 살랑 흔들림(둘레엔 눈이 내리지 않고 흐릿) → 대표 문구
+  //            → '청사초롱을 움직여 주변을 밝혀주세요' → 초롱을 잡고 양옆으로 옮기면 그 둘레의 한옥 마당이 밝아진다
+  //            → 머문 자리마다 불빛이 남고(첫째·둘째 자리에서 말이 나타났다 사라짐) → 세 군데를 밝히면 초롱만 남고 모두 어두워짐
+  //            → 초롱이 촛불처럼 흔들리다 빛을 잃고 사라짐 → 한지색으로 밝아지며 사이트 첫 화면
   var el = document.getElementById('splash'); if (!el) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var done = false, snow = null;
-  var stage = 0, lastStep = 0, hintTimer = 0, storyDone = false, timers = [];
+  var done = false, snow = null, field = null, timers = [];
+  var q = function (s) { return el.querySelector(s); };
+  var lampEl = q('.cr-splash__lamp'), clearEl = q('.cr-splash__clear');
+  var lamp = { on: false, x: 0, y: 0, r: 150, tx: .5 };   // 초롱 위치(화면 좌표) · 눈이 비켜 가는 반지름
+  var spots = [], canMove = false, ended = false, touched = false;
   document.documentElement.classList.add('cr-splash-on');
-  function finish(fast, target) {
+  function finish(fast) {
     if (done) return; done = true;
     el.classList.add('is-go', 'is-out'); if (fast) el.classList.add('is-fast');
     document.documentElement.classList.remove('cr-splash-on');
-    if (target) { var y = target.getBoundingClientRect().top + window.scrollY - 72; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }
+    window.scrollTo({ top: 0, behavior: 'instant' });
     timers.forEach(clearTimeout); setTimeout(function () { if (snow) snow.stop(); el.remove(); }, fast ? 450 : 1000);
-    window.removeEventListener('wheel', onWheel); window.removeEventListener('resize', placeGlow); window.removeEventListener('keydown', onKey);
-    window.removeEventListener('touchstart', onTouchStart); window.removeEventListener('touchend', onTouchEnd);
-    el.removeEventListener('click', onClick);
-  }
-  function hint(ms) { clearTimeout(hintTimer); el.classList.remove('is-hint'); hintTimer = setTimeout(function () { el.classList.add('is-hint'); }, ms); }
-  function next() {   // 스크롤 한 번에 한 장씩
-    var now = performance.now(); if (now - lastStep < 900) return; lastStep = now;
-    if (stage === 0) toSnow(); else if (!storyDone) return; else if (stage === 1) toPhone(); else if (stage === 2) toKeyword();
+    window.removeEventListener('keydown', onKey); window.removeEventListener('resize', place);
   }
   function at(sec, fn) { timers.push(setTimeout(function () { if (!done) fn(); }, sec * 1000)); }
   function type(node, cps, then) {   // 타자 치듯 한 글자씩, 끝에 커서가 깜빡인다. '|'는 줄바꿈: 첫 줄을 다 친 뒤 둘째 줄로 넘어가 친다
@@ -812,140 +874,115 @@ body { overflow-x: clip; }
       else { node.classList.add('is-typed'); if (then) then(); }
     })();
   }
-  function toSnow() {
-    stage = 1; storyDone = false; el.classList.add('is-go', 'is-snow');
-    snow = snowfall(el.querySelector('.cr-splash__snow'));
-    clearTimeout(hintTimer); el.classList.remove('is-hint');
-    var q = function (s) { return el.querySelector(s); };
-    at(4.2, function () { type(q('.cr-splash__line'), 16); });                        // 눈만 내리는 화면을 충분히 보여준 뒤 대표 문구
-    at(7.6, function () { el.classList.add('is-hanok'); lanterns(q('.cr-splash__dark')); });   // 말이 나올 때 뒤로 한옥 마당 — 깜깜했다가 불빛이 하나둘
-    at(8.6, function () { q('.cr-splash__voice.is-left').classList.add('is-on'); });     // 왼쪽에서 나타났다가
-    at(10.8, function () { q('.cr-splash__voice.is-left').classList.add('is-gone'); });  //   힘없이 사라짐
-    at(11.6, function () { q('.cr-splash__voice.is-right').classList.add('is-on'); });   // 오른쪽에서 나타났다가
-    at(13.8, function () { q('.cr-splash__voice.is-right').classList.add('is-gone'); }); //   힘없이 사라짐
-    at(15.0, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-gray'); });   // 한옥 마당이 컬러에서 흑백으로
-    at(17.4, function () { storyDone = true; hint(400); });                                                 // → 스크롤하면 다음 장
+
+  // ---------- 초롱 옮기기 ----------
+  function place() {
+    var W = el.clientWidth, H = el.clientHeight;
+    lamp.x = W * lamp.tx; lamp.y = H * .56; lamp.r = Math.max(120, Math.min(W, H) * .2);
+    lampEl.style.left = lamp.x + 'px'; lampEl.style.top = lamp.y + 'px';
+    clearEl.style.left = lamp.x + 'px'; clearEl.style.top = lamp.y + 'px'; clearEl.style.width = clearEl.style.height = lamp.r * 2.2 + 'px';
+    lampEl.setAttribute('aria-valuenow', Math.round(lamp.tx * 100));
   }
-  function phoneSpot() {   // 사진(2390×1792, object-fit: cover) 속 휴대폰 화면 위치를 화면 좌표로
-    var img = el.querySelector('.cr-splash__scene--phone img'), W = el.clientWidth, H = el.clientHeight;
-    var sc = Math.max(W / 2390, H / 1792), op = getComputedStyle(img).objectPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
-    var ox = (W - 2390 * sc) * (isNaN(op[0]) ? .5 : op[0]), oy = (H - 1792 * sc) * (isNaN(op[1]) ? .5 : op[1]);
-    return { x: ox + 1335 * sc, y: oy + 850 * sc, s: sc, W: W, H: H };
+  function moveTo(tx) {
+    if (!canMove || ended) return;
+    var nt = Math.max(.08, Math.min(.92, tx));
+    if (Math.abs(nt - lamp.tx) > .002) { lamp.tx = nt; lastMove = performance.now(); moved = true; place(); }
+    if (!touched) { touched = true; el.classList.add('is-touched'); }
   }
-  function placeGlow() {
-    var p = phoneSpot(), g = el.querySelector('.cr-splash__glow');
-    g.style.left = p.x + 'px'; g.style.top = (p.y - 14 * p.s) + 'px'; g.style.width = g.style.height = (490 * p.s) + 'px';
-    el.querySelector('.cr-splash__scene--phone').style.transformOrigin = p.x + 'px ' + p.y + 'px';   // 시선 이동·확대의 중심 = 휴대폰
-  }
-  function toPhone() {   // 도형들이 화면을 스쳐 지나가며 장면이 바뀐다 → 휴대폰을 보는 사람
-    if (stage !== 1) return;
-    stage = 2; storyDone = false; clearTimeout(hintTimer); el.classList.remove('is-hint');
-    placeGlow(); window.addEventListener('resize', placeGlow);
-    el.classList.add('is-rush'); rush(el.querySelector('.cr-splash__rush'), 3.2);   // 렌더링 장면처럼 빛 상자(도형)들이 지나간다
-    at(1.8, function () { el.classList.add('is-phone'); if (snow) { snow.stop(); snow = null; } });   // 도형들 사이로 휴대폰을 보는 사람
-    at(3.4, function () { el.classList.add('is-inphone'); });
-    at(4.0, function () { type(el.querySelector('.cr-splash__now-a'), 14); });
-    at(7.2, function () { el.classList.add('is-black'); });                  // 화면이 검게 — 자막만 남는다
-    at(9.0, function () { el.classList.add('is-blackdone'); });              // 다 검어지면 사진·불빛 그리기를 멈춘다
-    at(8.2, function () { type(el.querySelector('.cr-splash__now-b'), 6, function () { storyDone = true; hint(1200); }); });
-  }
-  function toKeyword() {   // 검은 화면이 한지색으로 밝아지며 → 키워드 화면
-    stage = 3; storyDone = false; clearTimeout(hintTimer); el.classList.remove('is-hint');
-    el.classList.add('is-zoom');
-    at(1.6, function () { finish(false, document.querySelector('[data-label="Keyword 01"]')); });
-  }
-  var wheelSum = 0, wheelT = 0, touchY = null;
-  function onWheel(e) { var now = performance.now(); if (now - wheelT > 300) wheelSum = 0; wheelT = now; wheelSum += e.deltaY; if (wheelSum > 40) { wheelSum = 0; next(); } }
+  var dragging = false, dragDX = 0, lastMove = 0, moved = false;
+  lampEl.addEventListener('pointerdown', function (e) {
+    if (!canMove) return; e.preventDefault(); e.stopPropagation();
+    dragging = true; dragDX = e.clientX - lamp.x; lampEl.setPointerCapture(e.pointerId); el.classList.add('is-drag');
+  });
+  lampEl.addEventListener('pointermove', function (e) { if (dragging) moveTo((e.clientX - dragDX) / el.clientWidth); });
+  function release() { if (!dragging) return; dragging = false; el.classList.remove('is-drag'); tryPlant(true); }
+  lampEl.addEventListener('pointerup', release); lampEl.addEventListener('pointercancel', release);
   function onKey(e) {
     if (e.key === 'Escape') return finish(true);
-    if (['ArrowDown', 'PageDown', ' ', 'Enter', 'Spacebar'].indexOf(e.key) >= 0) { e.preventDefault && e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { moveTo(lamp.tx - .06); e.preventDefault && e.preventDefault(); }
+    if (e.key === 'ArrowRight') { moveTo(lamp.tx + .06); e.preventDefault && e.preventDefault(); }
   }
-  function onTouchStart(e) { touchY = e.touches[0].clientY; }
-  function onTouchEnd(e) { if (touchY == null) return; var dy = touchY - e.changedTouches[0].clientY; touchY = null; if (dy > 30 || Math.abs(dy) < 8) next(); }
-  function onClick(e) { if (e.target.closest('.cr-splash__skip')) return; next(); }
-  el.querySelector('.cr-splash__skip').addEventListener('click', function (e) { e.stopPropagation(); finish(true); });
+  // 초롱이 새 자리에 머물면(또는 손을 떼면) 그 자리에 불빛이 남는다. 이미 밝힌 곳과 화면 폭의 20% 넘게 떨어져야 새 자리
+  function tryPlant(now) {
+    if (ended || !moved) return;
+    if (!now && performance.now() - lastMove < 700) return;
+    var far = spots.every(function (s) { return Math.abs(s - lamp.tx) > .2; });
+    if (!far) return;
+    spots.push(lamp.tx); moved = false; field.plant(lamp.x, lamp.y);
+    var n = spots.length;
+    if (n === 1) { var v = q('.cr-splash__voice.is-left'); v.classList.add('is-on'); at(2.4, function () { v.classList.add('is-gone'); }); }
+    if (n === 2) { var w = q('.cr-splash__voice.is-right'); w.classList.add('is-on'); at(2.4, function () { w.classList.add('is-gone'); }); }
+    if (n >= 3) end();
+  }
+  (function watch() { if (done) return; if (canMove) tryPlant(false); requestAnimationFrame(watch); })();
+  // 한참 움직이지 않으면(발표 중 등) 초롱이 스스로 세 군데를 돈다
+  function autoDemo() {
+    if (touched || ended) return;
+    var path = [.24, .78, .5], k = 0;
+    (function go() {
+      if (ended || done) return;
+      var from = lamp.tx, to = path[k], t0 = performance.now();
+      (function step(now) {
+        if (ended || done) return;
+        var p = Math.min(1, (now - t0) / 1600), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        lamp.tx = from + (to - from) * e; lastMove = now; moved = true; place();
+        if (p < 1) requestAnimationFrame(step); else { k++; setTimeout(function () { tryPlant(true); if (k < path.length) setTimeout(go, 1400); }, 900); }
+      })(t0);
+    })();
+  }
+  function end() {   // 세 군데를 밝히면: 초롱만 남고 모두 어두워짐 → 촛불처럼 흔들리다 빛을 잃고 사라짐 → 밝아지며 첫 화면
+    ended = true; canMove = false;
+    at(1.0, function () { el.classList.add('is-dark'); field.darken(); if (snow) snow.fadeOut(); });
+    at(3.0, function () { el.classList.add('is-flicker'); });
+    at(5.4, function () { el.classList.add('is-lampout'); });
+    at(6.8, function () { el.classList.add('is-zoom'); });
+    at(8.0, function () { finish(false); });
+  }
+
+  q('.cr-splash__skip').addEventListener('click', function (e) { e.stopPropagation(); finish(true); });
   if (reduce) { finish(true); return; }
-  setTimeout(function () {
-    window.addEventListener('wheel', onWheel, { passive: true }); window.addEventListener('keydown', onKey);
-    window.addEventListener('touchstart', onTouchStart, { passive: true }); window.addEventListener('touchend', onTouchEnd, { passive: true });
-    el.addEventListener('click', onClick);
-  }, 300);
+  window.addEventListener('keydown', onKey); window.addEventListener('resize', place);
+  function start() {
+    el.classList.add('is-go', 'is-snow');
+    snow = snowfall(q('.cr-splash__snow'));
+    field = lightField(q('.cr-splash__dark'));
+    place();
+    at(2.2, function () { lamp.on = true; el.classList.add('is-lamp', 'is-hanok'); });             // 청사초롱이 나타난다
+    at(3.2, function () { type(q('.cr-splash__line'), 16); });                                    // 대표 문구
+    at(6.6, function () { canMove = true; el.classList.add('is-ask'); });   // 움직여 보세요
+    at(20, autoDemo);
+  }
+  el.offsetWidth; requestAnimationFrame(function () { requestAnimationFrame(start); });   // 첫 화면을 그린 뒤 시작해야 서서히 나타난다
 
-  el.offsetWidth; requestAnimationFrame(function () { requestAnimationFrame(toSnow); });   // 열자마자 눈 내리는 화면부터 (첫 화면을 그린 뒤 시작해야 서서히 나타난다)
-
-  // ---------- 한옥 마당의 불빛: 깜깜한 사진 위로 불빛이 하나씩 밝아오며 그 둘레만 보인다 ----------
-  // 사진(2400×1792) 속 자리: 왼쪽 방, 차 마시는 마루, 오른쪽 방, 새벽 하늘, 오른쪽 창살
-  var LIGHTS = [[600, 880, 520, 0, 1], [880, 1300, 520, 1.1, 1], [1640, 930, 440, 2.2, 1], [1500, 60, 620, 3.4, .55], [2200, 960, 340, 4.4, .8]];   // x, y, 반지름, 켜지는 때, 밝기
-  function lanterns(c) {
-    var scene = c.parentNode, img = scene.querySelector('img'), g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
-    var W = 0, H = 0, start = performance.now(), raf = 0;
-    function size() { W = scene.clientWidth; H = scene.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    function map() {
-      var sc = Math.max(W / 2400, H / 1792), op = getComputedStyle(img).objectPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
-      return { sc: sc, ox: (W - 2400 * sc) * (isNaN(op[0]) ? .5 : op[0]), oy: (H - 1792 * sc) * (isNaN(op[1]) ? .3 : op[1]) };
+  // ---------- 불빛: 깜깜한 한옥 마당 위로 초롱 둘레만 밝고, 머문 자리에는 불빛이 남는다 ----------
+  function lightField(c) {
+    var g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, start = performance.now(), pools = [], live = 0, dark = 0;
+    function size() { W = c.parentNode.clientWidth; H = c.parentNode.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); window.addEventListener('resize', size);
+    function hole(x, y, r, a) {
+      var gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(0,0,0,' + .95 * a + ')'); gr.addColorStop(.3, 'rgba(0,0,0,' + .82 * a + ')');
+      gr.addColorStop(.6, 'rgba(0,0,0,' + .4 * a + ')'); gr.addColorStop(.82, 'rgba(0,0,0,' + .12 * a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
     }
-    function draw(t) {
-      var m = map();
+    (function frame(now) {
+      var t = (now - start) / 1000;
+      live += ((lamp.on && !dark ? 1 : 0) - live) * .06;
       g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
       g.fillStyle = 'rgba(6, 6, 9, .97)'; g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'destination-out';
-      LIGHTS.forEach(function (L, i) {
-        var k = Math.min(1, Math.max(0, (t - L[3]) / 1.8)); if (!k) return;
-        k = 1 - Math.pow(1 - k, 3);
-        var fl = 1 + Math.sin(t * 7 + i * 2) * .03 + Math.sin(t * 13.3 + i) * .02;   // 불빛이 살짝 일렁인다
-        var x = m.ox + L[0] * m.sc, y = m.oy + L[1] * m.sc, r = L[2] * m.sc * k * fl;
-        var gr = g.createRadialGradient(x, y, 0, x, y, r);
-        var a = k * L[4];
-        gr.addColorStop(0, 'rgba(0,0,0,' + (.95 * a) + ')'); gr.addColorStop(.3, 'rgba(0,0,0,' + (.82 * a) + ')');
-        gr.addColorStop(.6, 'rgba(0,0,0,' + (.4 * a) + ')'); gr.addColorStop(.82, 'rgba(0,0,0,' + (.12 * a) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+      var fl = 1 + Math.sin(t * 7) * .03 + Math.sin(t * 13.3) * .02;   // 불빛이 살짝 일렁인다
+      pools.forEach(function (p, i) {
+        p.k += ((dark ? 0 : 1) - p.k) * (dark ? .03 : .04);
+        hole(p.x, p.y, p.r * (.4 + .6 * p.k) * (1 + Math.sin(t * 5 + i) * .02), p.k);
       });
-    }
-    function frame(now) {
-      var t = (now - start) / 1000; draw(t);
-      if (!done && t < 20) raf = requestAnimationFrame(frame);
-    }
-    size(); window.addEventListener('resize', function () { size(); draw((performance.now() - start) / 1000); });
-    raf = requestAnimationFrame(frame);
-  }
-
-  // ---------- 시간이 샤샤샥: 화면을 아래로 훑어 내려가듯 불빛 줄기들이 위로 스쳐 지나간다 ----------
-  // 처음엔 드문드문한 따뜻한 등불 → 점점 많아지고 하얀 전등 빛으로 (가로등·창문·화면들)
-  function rush(c, dur) {   // 크고 작은 빛 상자(직육면체를 앞에서 본 세로 판)들이 깊이감 있게 화면을 가로질러 지나간다
-    var g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight, start = performance.now(), last = start, ps = [], acc = 0;
-    c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    function add(p) {
-      var z = Math.random(), h = H * (.18 + z * .55), w = h * (.16 + Math.random() * .14);   // 가까울수록 크고 빠르다
-      ps.push({ x: W + w + Math.random() * W * .3, y: H * (.5 + (Math.random() - .5) * (1 - z) * .9), w: w, h: h, z: z, v: W * (.9 + z * 2.2), tilt: (Math.random() - .5) * .25 * (1 - z), born: p, img: Math.random() < .35 });
-    }
-    (function frame(now) {
-      var t = (now - start) / 1000, p = Math.min(1, t / dur), dt = Math.min(.05, (now - last) / 1000); last = now;
-      acc += 16 * Math.sin(Math.PI * Math.min(1, p * 1.1)) * dt;   // 1초에 최대 16개쯤
-      for (var i = 0; acc >= 1; acc--, i++) add(p);
-      var env = Math.min(1, t / .2) * Math.min(1, (dur - t) / .5);
-      g.clearRect(0, 0, W, H);
-      ps.sort(function (a, b) { return a.z - b.z; });
-      for (i = ps.length - 1; i >= 0; i--) {
-        var q = ps[i]; q.x -= q.v * dt;
-        if (q.x + q.w < -40) { ps.splice(i, 1); continue; }
-      }
-      ps.forEach(function (q) {
-        var cw = q.born, a = (.22 + .5 * q.z) * env;
-        g.save(); g.translate(q.x, q.y); g.rotate(q.tilt);
-        g.shadowColor = 'rgba(255,190,110,' + (.6 * a) + ')'; g.shadowBlur = 30 * q.z;
-        var gr = g.createLinearGradient(-q.w / 2, 0, q.w / 2, 0);
-        var c1 = 'rgba(' + Math.round(255 - 40 * cw) + ',' + Math.round(214 + 20 * cw) + ',' + Math.round(160 + 90 * cw) + ',';
-        gr.addColorStop(0, c1 + (a * .75) + ')'); gr.addColorStop(.5, c1 + a + ')'); gr.addColorStop(1, c1 + (a * .75) + ')');
-        g.fillStyle = gr; g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
-        g.shadowBlur = 0; g.fillStyle = 'rgba(29,37,53,' + (.55 * a) + ')';   // 판의 옆면(두께)
-        g.fillRect(q.w / 2, -q.h / 2, q.w * .12, q.h);
-        // 움직임 꼬리
-        var tg = g.createLinearGradient(q.w / 2, 0, q.w / 2 + q.v * .06, 0); tg.addColorStop(0, c1 + (a * .35) + ')'); tg.addColorStop(1, c1 + '0)');
-        g.fillStyle = tg; g.fillRect(q.w / 2, -q.h / 2, q.v * .06, q.h);
-        g.restore();
-      });
-      if (t < dur && !done) requestAnimationFrame(frame); else g.clearRect(0, 0, W, H);
+      if (live > .01) hole(lamp.x, lamp.y - lamp.r * .1, lamp.r * 1.7 * fl, live);
+      if (!done) requestAnimationFrame(frame);
     })(start);
+    return {
+      plant: function (x, y) { pools.push({ x: x, y: y - lamp.r * .1, r: Math.max(W, H) * .2, k: 0 }); },
+      darken: function () { dark = 1; }
+    };
   }
 
   // ---------- 눈 (2D 캔버스): 검은 화면에 먼저 내리기 시작해 한옥 마당 위로 계속 내린다 ----------
@@ -963,6 +1000,7 @@ body { overflow-x: clip; }
     function frame(now) {
       var dt = Math.min(.05, (now - last) / 1000), t = (now - start) / 1000; last = now;
       var live = Math.min(1, t / 1.6);   // 처음엔 몇 송이만, 점점 많이
+      fade += ((fadeTo) - fade) * Math.min(1, dt * 1.5);
       g.clearRect(0, 0, W, H);
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i]; if (i > flakes.length * live) break;
@@ -970,16 +1008,19 @@ body { overflow-x: clip; }
         f.y += f.v * dt; f.x += wind * (.4 + f.z) * dt; f.ph += dt * (.6 + f.z);
         var x = f.x + Math.sin(f.ph) * f.sw;
         if (f.y > H + 10 || x > W + 20) { flakes[i] = make(true); flakes[i].y = -10; continue; }
-        g.globalAlpha = f.a; g.fillStyle = '#fff';
+        var fa = f.a;
+        if (lamp.on) { var dx = x - lamp.x, dy = f.y - lamp.y, d = Math.sqrt(dx * dx + dy * dy); if (d < lamp.r) fa *= Math.max(0, (d - lamp.r * .55) / (lamp.r * .45)); }   // 초롱 둘레엔 눈이 내리지 않는다
+        if (fa < .02) continue;
+        g.globalAlpha = fa * fade; g.fillStyle = '#fff';
         if (f.z > .8) { g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = 6; } else g.shadowBlur = 0;
         g.beginPath(); g.arc(x, f.y, f.r, 0, 6.283); g.fill();
       }
       if (!frozen) raf = requestAnimationFrame(frame);
     }
-    var frozen = false;
+    var frozen = false, fade = 1, fadeTo = 1;
     raf = requestAnimationFrame(frame);
     return { stop: function () { cancelAnimationFrame(raf); window.removeEventListener('resize', size); },
-      freeze: function () { frozen = true; } };   // 마지막 장면 그대로 멈춘다
+      freeze: function () { frozen = true; }, fadeOut: function () { fadeTo = 0; } };   // 마지막 장면 그대로 멈춘다
   }
 
 })();
@@ -1711,7 +1752,7 @@ body { overflow-x: clip; }
     var far = Math.max(1, .58 / cam.aspect);   // 세로로 긴 휴대폰 화면에서는 조금 물러나서 전등이 다 보이게
     cam.position.copy(camFront).lerp(camSide, side).sub(look).multiplyScalar(far).add(look); cam.lookAt(look); cam.updateMatrixWorld();
     // 갓이 돈다
-    shade.rotation.y = eio(seg(q, .06, .34)) * Math.PI * 2.2 + q * .6;
+    shade.rotation.y = eio(seg(q, 0, .3)) * Math.PI * 2.2 + q * .6;   // 스크롤하자마자 바로 돈다
     var out = seg(q, .26, .40), fade = eio(seg(q, .80, .94));
     mat.hanji.emissiveIntensity = .9 * (1 - .75 * out);
     bulb.intensity = 2.2 * (1 - .7 * out) * (1 - fade);
