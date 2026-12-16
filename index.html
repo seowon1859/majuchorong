@@ -777,6 +777,21 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
 .cr-splash.is-snow .cr-splash__voice.is-right { top: 39%; }
 @media (max-width: 767px) { .cr-splash.is-snow .cr-splash__voice.is-left { top: 31%; } .cr-splash.is-snow .cr-splash__voice.is-right { top: 37%; } }
 
+/* 말: 톡 튀어나오듯 빠르게 나타나고, 빠르게 사라진다 */
+.cr-splash__voice { transition: opacity .35s ease-out, transform .45s cubic-bezier(.34, 1.56, .64, 1), filter .35s ease; }
+.cr-splash__voice.is-left { transform: translateX(-24px) scale(.8); transform-origin: 0 50%; }
+.cr-splash__voice.is-right { transform: translateX(24px) scale(.8); transform-origin: 100% 50%; }
+.cr-splash__voice.is-left.is-on, .cr-splash__voice.is-right.is-on { opacity: 1; transform: none; }
+.cr-splash__voice.is-left.is-gone, .cr-splash__voice.is-right.is-gone { opacity: 0; transform: translateY(10px); filter: blur(4px); transition: opacity .8s ease-in, transform .9s ease-in, filter .8s ease-in; }
+/* 마무리: 대표 문구도 빠르게 사라지고, 초롱이 가운데서 살짝 내려갔다가 위로 날아오르며 사라진다 */
+.cr-splash.is-end .cr-splash__line { transition: opacity .7s ease, filter .7s ease; }
+.cr-splash.is-leave .cr-splash__lamp { animation: crLampLeave 1.3s cubic-bezier(.5, 0, .3, 1) forwards; }
+.cr-splash.is-leave .cr-splash__clear { opacity: 0; transition: opacity .5s ease; }
+@keyframes crLampLeave {
+  0% { transform: translate(-50%, -50%); opacity: 1; }
+  28% { transform: translate(-50%, calc(-50% + 36px)); opacity: 1; }
+  100% { transform: translate(-50%, calc(-50% - 85vh)); opacity: 0; } }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -886,7 +901,7 @@ body { overflow-x: clip; }
   function moveTo(tx) {
     if (!canMove || ended) return;
     var nt = Math.max(.08, Math.min(.92, tx));
-    if (Math.abs(nt - lamp.tx) > .002) { lamp.tx = nt; lastMove = performance.now(); moved = true; place(); }
+    if (Math.abs(nt - lamp.tx) > .002) { lamp.tx = nt; lastMove = performance.now(); moved = true; place(); checkSide(); }
     if (!touched) { touched = true; el.classList.add('is-touched'); }
   }
   var dragging = false, dragDX = 0, lastMove = 0, moved = false;
@@ -909,34 +924,51 @@ body { overflow-x: clip; }
     var far = spots.every(function (s) { return Math.abs(s - lamp.tx) > .2; });
     if (!far) return;
     spots.push(lamp.tx); moved = false; field.plant(lamp.x, lamp.y);
-    var n = spots.length;
-    if (n === 1) { var v = q('.cr-splash__voice.is-left'); v.classList.add('is-on'); at(2.4, function () { v.classList.add('is-gone'); }); }
-    if (n === 2) { var w = q('.cr-splash__voice.is-right'); w.classList.add('is-on'); at(2.4, function () { w.classList.add('is-gone'); }); }
-    if (n >= 3) end();
+  }
+  // 초롱을 왼쪽으로 옮기면 왼쪽 글씨가, 오른쪽으로 옮기면 오른쪽 글씨가 톡 나타났다가 금방 사라진다
+  var shown = { left: false, right: false };
+  function checkSide() {
+    if (ended) return;
+    var side = lamp.tx < .38 ? 'left' : lamp.tx > .62 ? 'right' : null;
+    if (!side || shown[side]) return;
+    shown[side] = true;
+    var v = q('.cr-splash__voice.is-' + side); v.classList.add('is-on');
+    at(1.6, function () { v.classList.add('is-gone'); });
+    if (shown.left && shown.right) at(2.5, end);   // 두 글씨가 모두 사라지면 마무리
   }
   (function watch() { if (done) return; if (canMove) tryPlant(false); requestAnimationFrame(watch); })();
   // 한참 움직이지 않으면(발표 중 등) 초롱이 스스로 세 군데를 돈다
   function autoDemo() {
     if (touched || ended) return;
-    var path = [.24, .78, .5], k = 0;
+    var path = [.24, .78], k = 0;
     (function go() {
       if (ended || done) return;
       var from = lamp.tx, to = path[k], t0 = performance.now();
       (function step(now) {
         if (ended || done) return;
         var p = Math.min(1, (now - t0) / 1600), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        lamp.tx = from + (to - from) * e; lastMove = now; moved = true; place();
+        lamp.tx = from + (to - from) * e; lastMove = now; moved = true; place(); checkSide();
         if (p < 1) requestAnimationFrame(step); else { k++; setTimeout(function () { tryPlant(true); if (k < path.length) setTimeout(go, 1400); }, 900); }
       })(t0);
     })();
   }
-  function end() {   // 세 군데를 밝히면: 초롱만 남고 모두 어두워짐 → 촛불처럼 흔들리다 빛을 잃고 사라짐 → 밝아지며 첫 화면
-    ended = true; canMove = false;
-    at(1.0, function () { el.classList.add('is-dark'); field.darken(); if (snow) snow.fadeOut(); });
-    at(3.0, function () { el.classList.add('is-flicker'); });
-    at(5.4, function () { el.classList.add('is-lampout'); });
-    at(6.8, function () { el.classList.add('is-zoom'); });
-    at(8.0, function () { finish(false); });
+  function end() {   // 글씨가 모두 사라지면: 초롱이 가운데로 돌아옴 → 살짝 내려갔다가 위로 날아오르며 사라짐 → 밝아지며 첫 화면
+    if (ended) return;
+    ended = true; canMove = false; dragging = false; el.classList.remove('is-drag');
+    el.classList.add('is-end'); q('.cr-splash__line').classList.add('is-gone');
+    at(0.8, function () {
+      el.classList.add('is-dark'); field.darken(); if (snow) snow.fadeOut();
+      var from = lamp.tx, t0 = performance.now();
+      (function step(now) {
+        if (done) return;
+        var p = Math.min(1, (now - t0) / 1000), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        lamp.tx = from + (.5 - from) * e; place();
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    });
+    at(2.0, function () { el.classList.add('is-leave'); });
+    at(3.2, function () { el.classList.add('is-zoom'); });
+    at(4.3, function () { finish(false); });
   }
 
   q('.cr-splash__skip').addEventListener('click', function (e) { e.stopPropagation(); finish(true); });
