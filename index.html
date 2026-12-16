@@ -542,7 +542,7 @@ html.cr-splash-on { overflow: hidden; }
 .cr-splash__scene--hanok { z-index: 2; overflow: hidden; transform: scale(1.08); }
 .cr-splash__scene--hanok img { object-position: 50% 30%; filter: brightness(.9); transition: filter 2.4s ease; }
 .cr-splash__scene--hanok::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(8, 8, 11, .62) 0%, rgba(8, 8, 11, .38) 60%, rgba(8, 8, 11, .2) 100%); transition: opacity .6s ease; }
-.cr-splash.is-snow .cr-splash__scene--hanok { opacity: 1; transform: none; transition: opacity 2.6s ease 1.4s, transform 9s cubic-bezier(.2, .7, .3, 1) 1.4s; }
+.cr-splash.is-snow .cr-splash__scene--hanok { opacity: 1; transform: none; transition: opacity 3.4s ease 2.2s, transform 14s cubic-bezier(.2, .7, .3, 1) 2.2s; }
 .cr-splash.is-snow.is-dim .cr-splash__scene--hanok img { filter: brightness(.55); }
 
 /* 옛 이야기: 가운데 */
@@ -598,7 +598,7 @@ html.cr-splash-on { overflow: hidden; }
 .cr-splash__white { position: absolute; inset: 0; z-index: 7; background: var(--hanji-100, #f6f1e8); opacity: 0; pointer-events: none; }
 .cr-splash.is-zoom .cr-splash__scene--phone { transition: transform 2.6s cubic-bezier(.55, 0, .3, 1); }
 .cr-splash.is-zoom .cr-splash__glow { animation: crGlowGrow 2.6s ease-in forwards; }
-@keyframes crGlowGrow { from { opacity: .8; transform: translate(-50%, -50%) scale(1); } to { opacity: 1; transform: translate(-50%, -50%) scale(3); } }
+@keyframes crGlowGrow { from { opacity: .8; transform: translate(-50%, -50%) scale(1); } to { opacity: 1; transform: translate(-50%, -50%) scale(4.5); } }
 .cr-splash.is-zoom .cr-splash__scene--phone img { filter: brightness(1.6); transition: filter 2.4s ease-in; }
 .cr-splash.is-zoom .cr-splash__white { opacity: 1; transition: opacity 1.3s ease-in 1.3s; }
 /* 시선이 살짝 아래로: 사람과 첫 문장이 위로 밀려 올라가고 그 아래에 '대화는 잊어버리고..' */
@@ -642,62 +642,9 @@ body { overflow-x: clip; }
 </head>
 <body>
 <div class="cr-splash" id="splash" role="dialog" aria-label="마주초롱등 시작 화면">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="cr-flame" x="-20%" y="-60%" width="140%" height="220%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.09" numOctaves="2" seed="4">
-        <animate attributeName="baseFrequency" dur="1.6s" values="0.018 0.09;0.024 0.13;0.018 0.09" repeatCount="indefinite"/>
-      </feTurbulence>
-      <feDisplacementMap id="cr-flame-map" in="SourceGraphic" scale="24" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <radialGradient id="cr-lit" cx="50%" cy="52%" r="55%">
-      <stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/>
-      <stop offset=".45" stop-color="#ffd28a" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="cr-gold" x1="0" x2="1">
-      <stop offset="0" stop-color="#8a6a2e"/><stop offset=".5" stop-color="#e8c27a"/><stop offset="1" stop-color="#8a6a2e"/>
-    </linearGradient>
-    <clipPath id="cr-body"><path d="M52 62 C 34 120, 34 214, 52 270 L148 270 C 166 214, 166 120, 148 62 Z"/></clipPath>
-  </svg>
-
-  <div class="cr-splash__halo" aria-hidden="true"></div>
-  <div class="cr-splash__stage" id="splash-3d" aria-hidden="true"></div>
-  <div class="cr-splash__rise">
-    <div class="cr-splash__sway">
-      <!-- 청사초롱(그림, 3D가 안 될 때): 위는 홍(빨강), 아래는 청(파랑) -->
-      <svg class="cr-splash__lantern" viewBox="0 0 200 372" aria-hidden="true">
-        <path d="M100 0 V40" stroke="#3a2a1c" stroke-width="3"/>
-        <circle cx="100" cy="6" r="5" fill="none" stroke="url(#cr-gold)" stroke-width="2.5"/>
-        <path d="M62 40 H138 L148 62 H52 Z" fill="#241a12"/>
-        <rect x="56" y="54" width="88" height="6" fill="url(#cr-gold)"/>
-        <g clip-path="url(#cr-body)">
-          <rect x="30" y="60" width="140" height="104" fill="#e2432c"/>
-          <rect x="30" y="164" width="140" height="108" fill="#2d47d2"/>
-          <rect x="30" y="160" width="140" height="8" fill="url(#cr-gold)" opacity=".9"/>
-          <rect class="cr-splash__flame" x="30" y="60" width="140" height="212" fill="url(#cr-lit)"/>
-          <g stroke="#1b1410" stroke-opacity=".45" stroke-width="2" fill="none">
-            <path d="M76 62 C 66 120, 66 214, 76 270"/><path d="M100 62 V270"/><path d="M124 62 C 134 120, 134 214, 124 270"/>
-          </g>
-        </g>
-        <path d="M52 270 H148 L138 290 H62 Z" fill="#241a12"/>
-        <rect x="56" y="270" width="88" height="5" fill="url(#cr-gold)"/>
-        <circle cx="100" cy="300" r="7" fill="#c43a2e"/>
-        <g stroke="#c43a2e" stroke-width="2.2" stroke-linecap="round">
-          <path d="M94 306 V366"/><path d="M98 306 V370"/><path d="M102 306 V370"/><path d="M106 306 V366"/><path d="M90 306 V360"/><path d="M110 306 V360"/>
-        </g>
-        <rect x="88" y="312" width="24" height="5" rx="2" fill="url(#cr-gold)"/>
-      </svg>
-    </div>
-  </div>
-
-  <div class="cr-splash__words">
-    <h1 class="cr-splash__title" aria-label="마주초롱등"><span style="--i:0;--dx:-26px;--r:-9deg">마</span><span style="--i:1;--dx:18px;--r:7deg">주</span><span style="--i:2;--dx:-12px;--r:-5deg">초</span><span style="--i:3;--dx:22px;--r:9deg">롱</span><span style="--i:4;--dx:-16px;--r:-6deg">등</span></h1>
-    <p class="cr-splash__tag">서로 마주할 때 비로소 밝아지는 빛</p>
-  </div>
-
-  <!-- 2장(스크롤하면): 눈보라 치는 한옥 마당 → 옛 이야기(가운데, 타자) → 왼쪽·오른쪽에서 말이 나타났다 힘없이 사라짐 → '하지만'
-       3장(스크롤하면): 사진 찍듯 번쩍 → 한옥 사진이 휴대폰 속으로 → 휴대폰 불빛이 숨 쉬듯 → '각자의 전등' → '대화는 잊어버리고..'
-       4장(스크롤하면): 휴대폰 화면으로 확대되며 불빛이 화면을 가득 채움 → 키워드 화면 -->
+  <!-- 1장: 눈보라 치는 한옥 마당 → 옛 이야기(가운데, 타자) → 왼쪽·오른쪽에서 말이 나타났다 힘없이 사라짐 → '하지만'(눈이 멈춤)
+       2장(저절로): 사진 찍듯 번쩍 → 찍힌 사진을 80%로 한 번 더 → 휴대폰을 보는 사람, 불빛이 숨 쉬듯 → '각자의 전등' → '대화는 잊어버리고..'
+       3장(스크롤하면): 휴대폰 쪽으로 다가가며 불빛이 화면을 채움 → 키워드 화면 -->
   <div class="cr-splash__scene cr-splash__scene--phone" aria-hidden="true"><img src="img/phone-man.jpg" alt=""><div class="cr-splash__glow"></div></div>
   <div class="cr-splash__scene cr-splash__scene--hanok" aria-hidden="true"><img src="img/hanok-snow.jpg" alt=""></div>
   <p class="cr-splash__line" data-text="가로등이 없던 옛날엔 등불이 있어야만 서로를 만나러 갈 수 있었다"></p>
@@ -715,13 +662,13 @@ body { overflow-x: clip; }
   <button class="cr-splash__skip" type="button">건너뛰기</button>
 </div>
 
-<script>(function () {   // 시작 화면 1장: 검은 화면 → 화면 절반 크기의 청사초롱이 떠오르며 윗면→옆면→밑면 → 작아지며 제목이 촛불처럼 날아옴
-  //            2장(스크롤): 눈보라 치는 한옥 마당 → 옛 이야기(가운데, 타자) → 말이 왼쪽·오른쪽에서 나타났다 힘없이 사라짐 → '하지만'(눈이 멈춤) → 2초 뒤 저절로
-  //            3장: 사진 찍듯 번쩍, 멈춘 한옥 장면이 그대로 사라짐 → 휴대폰을 보는 사람, 불빛이 숨 쉬듯 → '각자의 전등' → '대화는 잊어버리고..'
-  //            4장(스크롤): 휴대폰 화면으로 확대, 불빛이 화면을 가득 채우며 밝아짐 → 키워드 화면
+<script>(function () {   // 시작 화면 1장: 검은 화면에 눈보라 → 눈 내리는 한옥 마당 → 옛 이야기(가운데, 타자) → 말이 왼쪽·오른쪽에서 나타났다 힘없이 사라짐
+  //                     → '하지만'(눈이 멈춤) → 2초 뒤 저절로
+  //            2장: 사진 찍듯 번쩍, 찍힌 사진을 화면 80%로 한 번 더 → 그대로 사라짐 → 휴대폰을 보는 사람, 불빛이 숨 쉬듯 → '각자의 전등' → '대화는 잊어버리고..'
+  //            3장(스크롤): 휴대폰 화면 쪽으로 다가가며 불빛이 화면을 채우고 밝아짐 → 키워드 화면
   var el = document.getElementById('splash'); if (!el) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var map = document.getElementById('cr-flame-map'), done = false, t0 = 0, lamp = null, snow = null;
+  var done = false, snow = null;
   var stage = 0, lastStep = 0, hintTimer = 0, storyDone = false, timers = [];
   document.documentElement.classList.add('cr-splash-on');
   function finish(fast, target) {
@@ -729,7 +676,7 @@ body { overflow-x: clip; }
     el.classList.add('is-go', 'is-out'); if (fast) el.classList.add('is-fast');
     document.documentElement.classList.remove('cr-splash-on');
     if (target) { var y = target.getBoundingClientRect().top + window.scrollY - 72; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); }
-    timers.forEach(clearTimeout); setTimeout(function () { if (lamp) lamp.stop(); if (snow) snow.stop(); el.remove(); }, fast ? 450 : 1000);
+    timers.forEach(clearTimeout); setTimeout(function () { if (snow) snow.stop(); el.remove(); }, fast ? 450 : 1000);
     window.removeEventListener('wheel', onWheel); window.removeEventListener('resize', placeGlow); window.removeEventListener('keydown', onKey);
     window.removeEventListener('touchstart', onTouchStart); window.removeEventListener('touchend', onTouchEnd);
     el.removeEventListener('click', onClick);
@@ -754,17 +701,16 @@ body { overflow-x: clip; }
   function toSnow() {
     stage = 1; storyDone = false; el.classList.add('is-go', 'is-snow');
     snow = snowfall(el.querySelector('.cr-splash__snow'));
-    setTimeout(function () { if (lamp && !done) { lamp.stop(); lamp = null; } }, 1300);
     clearTimeout(hintTimer); el.classList.remove('is-hint');
     var q = function (s) { return el.querySelector(s); };
-    at(2.8, function () { type(q('.cr-splash__line'), 16); });                        // 옛 이야기 (가운데, 약 2.6초)
-    at(6.2, function () { q('.cr-splash__voice.is-left').classList.add('is-on'); });     // 왼쪽에서 나타났다가
-    at(8.4, function () { q('.cr-splash__voice.is-left').classList.add('is-gone'); });   //   힘없이 사라짐
-    at(9.2, function () { q('.cr-splash__voice.is-right').classList.add('is-on'); });    // 오른쪽에서 나타났다가
-    at(11.4, function () { q('.cr-splash__voice.is-right').classList.add('is-gone'); }); //   힘없이 사라짐
-    at(12.6, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-dim'); });
-    at(14.2, function () { el.classList.add('is-but'); if (snow) snow.freeze(); });      // 하지만 — 눈이 그 자리에 딱 멈춘다
-    at(16.2, toPhone);                                                                   // 2초 뒤 저절로 다음 장
+    at(5.5, function () { type(q('.cr-splash__line'), 16); });                        // 옛 이야기 (눈 내리는 마당을 충분히 보여준 뒤)
+    at(8.9, function () { q('.cr-splash__voice.is-left').classList.add('is-on'); });     // 왼쪽에서 나타났다가
+    at(11.1, function () { q('.cr-splash__voice.is-left').classList.add('is-gone'); });   //   힘없이 사라짐
+    at(11.9, function () { q('.cr-splash__voice.is-right').classList.add('is-on'); });    // 오른쪽에서 나타났다가
+    at(14.1, function () { q('.cr-splash__voice.is-right').classList.add('is-gone'); }); //   힘없이 사라짐
+    at(15.3, function () { q('.cr-splash__line').classList.add('is-gone'); el.classList.add('is-dim'); });
+    at(16.9, function () { el.classList.add('is-but'); if (snow) snow.freeze(); });      // 하지만 — 눈이 그 자리에 딱 멈춘다
+    at(18.9, toPhone);                                                                   // 2초 뒤 저절로 다음 장
   }
   function phoneSpot() {   // 사진(2390×1792, object-fit: cover) 속 휴대폰 화면 위치를 화면 좌표로
     var img = el.querySelector('.cr-splash__scene--phone img'), W = el.clientWidth, H = el.clientHeight;
@@ -794,7 +740,7 @@ body { overflow-x: clip; }
     var p = phoneSpot(), ph = el.querySelector('.cr-splash__scene--phone');
     ph.style.transformOrigin = p.x + 'px ' + p.y + 'px';
     el.classList.add('is-zoom');
-    ph.style.transform = 'translate(' + (p.W / 2 - p.x) + 'px,' + (p.H / 2 - p.y) + 'px) scale(9)';   // 휴대폰 화면이 가운데로 오며 확대
+    ph.style.transform = 'translate(' + (p.W / 2 - p.x) * .6 + 'px,' + (p.H / 2 - p.y) * .6 + 'px) scale(3)';   // 휴대폰 쪽으로 조금만 다가가며 확대
     at(2.6, function () { finish(false, document.querySelector('[data-label="Keyword 01"]')); });
   }
   var wheelSum = 0, wheelT = 0, touchY = null;
@@ -814,26 +760,7 @@ body { overflow-x: clip; }
     el.addEventListener('click', onClick);
   }, 300);
 
-  function go(use3d) {
-    if (done || t0) return;
-    t0 = performance.now();
-    if (use3d) { el.classList.add('is-3d'); try { lamp = lantern3D(document.getElementById('splash-3d')); } catch (e) { lamp = null; el.classList.remove('is-3d'); } }
-    el.classList.add('is-go');
-    (function wave() {   // 제목의 일렁임: 날아오는 동안 크게 흔들리다가 촛불처럼 잔잔하게 남는다
-      if (done || stage || !map) return;
-      var t = (performance.now() - t0) / 1000, k = Math.min(1, Math.max(0, (t - 3.9) / 2.2));
-      map.setAttribute('scale', (26 - 23 * k + Math.sin(t * 9) * 1.2).toFixed(2));
-      requestAnimationFrame(wave);
-    })();
-    if (!stage) hint(6600);
-  }
-  // three.js가 준비되면 3D 초롱, 1.6초 안에 안 되면 그림(SVG) 초롱으로
-  var waited = 0;
-  (function wait() {
-    if (window.THREE) return go(true);
-    if ((waited += 50) >= 1600) return go(false);
-    setTimeout(wait, 50);
-  })();
+  el.offsetWidth; requestAnimationFrame(function () { requestAnimationFrame(toSnow); });   // 열자마자 눈 내리는 화면부터 (첫 화면을 그린 뒤 시작해야 서서히 나타난다)
 
   // ---------- 눈 (2D 캔버스): 검은 화면에 먼저 내리기 시작해 한옥 마당 위로 계속 내린다 ----------
   function snowfall(c) {
@@ -869,126 +796,6 @@ body { overflow-x: clip; }
       freeze: function () { frozen = true; } };   // 마지막 장면 그대로 멈춘다
   }
 
-  // ---------- 3D 청사초롱 (사진처럼: 반투명하게 빛나는 천, 구김, 철사 고리) ----------
-  function lantern3D(box) {
-    var T = window.THREE, W = box.clientWidth, H = box.clientHeight;
-    var renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.setSize(W, H); renderer.outputEncoding = T.sRGBEncoding;
-    renderer.toneMapping = T.NoToneMapping;
-    box.appendChild(renderer.domElement);
-    var scene = new T.Scene(), cam = new T.PerspectiveCamera(30, W / H, 0.1, 100);
-    cam.position.set(0, 0, 8); cam.lookAt(0, 0, 0);
-    function fit() { W = box.clientWidth; H = box.clientHeight; if (!W || !H) return; renderer.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); }
-    window.addEventListener('resize', fit);
-
-    function cv(w, h, draw) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
-    function rnd(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
-    var RED = '#e8381f', RED2 = '#a82414', BLUE = '#2440d8', BLUE2 = '#16279a', SPLIT = 0.42;
-    function fibers(g, w, h, seed, a) {   // 천의 결: 가는 섬유와 잔 얼룩
-      var r = rnd(seed);
-      for (var i = 0; i < 900; i++) { g.fillStyle = 'rgba(255,255,255,' + (r() * a * .5) + ')'; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
-      g.lineWidth = 1;
-      for (i = 0; i < 160; i++) {
-        var x = r() * w, y = r() * h; g.strokeStyle = 'rgba(' + (r() < .3 ? '255,255,255' : '0,0,0') + ',' + (a * .22) + ')'; g.shadowColor = g.strokeStyle; g.shadowBlur = 3;
-        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (r() - .5) * 60, y + r() * 50, x + (r() - .5) * 90, y + 30 + r() * 80); g.stroke();
-      }
-    }
-    function side(g, w, h, lit) {
-      var s = h * SPLIT, gr = g.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0, RED2); gr.addColorStop(.5, RED); gr.addColorStop(1, RED2);
-      g.fillStyle = gr; g.fillRect(0, 0, w, s);
-      gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, BLUE2); gr.addColorStop(.5, BLUE); gr.addColorStop(1, BLUE2);
-      g.fillStyle = gr; g.fillRect(0, s, w, h - s);
-      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, s - 3, w, 6);                  // 빨강·파랑 이음매
-      fibers(g, w, h, 7, .08);
-      if (lit) {   // 안에서 켜진 불: 가운데가 가장 밝고 가장자리로 갈수록 어두워진다
-        g.globalCompositeOperation = 'screen';
-        var rg = g.createRadialGradient(w / 2, h * .5, 10, w / 2, h * .5, h * .55);
-        rg.addColorStop(0, 'rgba(255,226,180,.55)'); rg.addColorStop(.45, 'rgba(255,180,110,.18)'); rg.addColorStop(1, 'rgba(255,160,80,0)');
-        g.fillStyle = rg; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
-      }
-    }
-    function wrinkle(g, w, h) {   // 구김(범프): 작은 캔버스에 그려 크게 늘려 써서 주름 가장자리가 부드럽다
-      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
-      var r = rnd(3); g.lineCap = 'round';
-      for (var i = 0; i < 42; i++) {
-        var x = r() * w, y = r() * h, l = (0.25 + r() * 0.6) * h, a = (r() - .5) * 1.1 + Math.PI / 2;
-        g.strokeStyle = r() < .5 ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.28)'; g.lineWidth = 2 + r() * 4;
-        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + (r() - .5) * 12, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
-      }
-    }
-    function face(color, dark, hole) {
-      return function (g, w, h) {
-        var rg = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * .75);
-        rg.addColorStop(0, color); rg.addColorStop(1, dark); g.fillStyle = rg; g.fillRect(0, 0, w, h);
-        fibers(g, w, h, hole ? 11 : 5, .08);
-        g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
-        if (hole) { var h2 = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * .42); h2.addColorStop(0, 'rgba(255,235,190,.95)'); h2.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = h2; g.fillRect(0, 0, w, h); }
-      };
-    }
-    function tex(c) { var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; }
-    var sideMap = tex(cv(512, 1024, function (g, w, h) { side(g, w, h, false); }));
-    var sideLit = tex(cv(512, 1024, function (g, w, h) { side(g, w, h, true); }));
-    var bump = new T.CanvasTexture(cv(96, 192, wrinkle));
-    var topMap = tex(cv(512, 512, face(RED, RED2, false))), botMap = tex(cv(512, 512, face(BLUE, BLUE2, true)));
-
-    function mat(m, e) {
-      return new T.MeshPhysicalMaterial({ map: m, emissiveMap: e, emissive: 0xffffff, emissiveIntensity: 0, bumpMap: bump, bumpScale: 0.03,
-        roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.45 });
-    }
-    var mSide = mat(sideMap, sideLit), mTop = mat(topMap, topMap), mBot = mat(botMap, botMap);
-    // 상자를 잘게 나눠 천처럼 살짝 부풀고 구겨지게, 아래쪽(파랑)은 조금 좁게
-    var geo = new T.BoxGeometry(1.15, 2.5, 1.15, 12, 28, 12), pos = geo.attributes.position, v = new T.Vector3();
-    for (var i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      var ny = (v.y + 1.25) / 2.5, taper = 1 - 0.07 * Math.max(0, (SPLIT + .05) - ny) / (SPLIT + .05);
-      var ex = Math.abs(v.x) / .575, ez = Math.abs(v.z) / .575;
-      var puff = 0.045 * Math.sin(Math.PI * Math.min(1, ny * 1.02)) * (1 - Math.max(ex, ez) * 0);
-      var n = Math.sin(v.x * 13.1 + v.y * 7.3) * Math.cos(v.z * 11.7 - v.y * 5.1) * 0.014;
-      v.x *= taper; v.z *= taper;
-      if (ex > .99) v.x += Math.sign(v.x) * (puff * Math.sin(Math.PI * (v.z / 1.15 + .5)) + n);
-      if (ez > .99) v.z += Math.sign(v.z) * (puff * Math.sin(Math.PI * (v.x / 1.15 + .5)) + n);
-      pos.setXYZ(i, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    var body = new T.Mesh(geo, [mSide, mSide, mTop, mBot, mSide, mSide]);
-    var g = new T.Group(); g.add(body);
-    // 철사 고리: 윗면 네 귀퉁이에서 가운데 고리로
-    var wire = new T.MeshStandardMaterial({ color: 0x2a2a2e, metalness: .8, roughness: .35 });
-    var top = new T.Vector3(0, 1.75, 0);
-    [[.5, .5], [-.5, .5], [.5, -.5], [-.5, -.5]].forEach(function (c) {
-      var a = new T.Vector3(c[0], 1.25, c[1]), d = top.clone().sub(a), m = new T.Mesh(new T.CylinderGeometry(.012, .012, d.length(), 6), wire);
-      m.position.copy(a).add(d.clone().multiplyScalar(.5)); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); g.add(m);
-    });
-    var ring = new T.Mesh(new T.TorusGeometry(.09, .016, 8, 24), wire); ring.position.copy(top).add(new T.Vector3(0, .08, 0)); g.add(ring);
-    var pivot = new T.Group(); pivot.add(g); g.position.y = -0.2; scene.add(pivot);
-
-    scene.add(new T.AmbientLight(0x50505c, 0.35));
-    var key = new T.DirectionalLight(0xffe2bd, 0.7); key.position.set(3, 4, 6); scene.add(key);
-    var rim = new T.DirectionalLight(0x9fb4ff, 0.6); rim.position.set(-4, 1, -3); scene.add(rim);
-
-    var start = performance.now(), raf = 0;
-    function ease(x) { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); }
-    function easeIO(x) { x = Math.min(1, Math.max(0, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-    function frame() {
-      var t = (performance.now() - start) / 1000;
-      var rise = ease((t - 0.3) / 2.9), turn = easeIO((t - 0.3) / 3.4), shrink = easeIO((t - 3.5) / 1.3);
-      // 화면 높이의 절반 크기로 가운데 떠올랐다가(0.67) → 작아지며 위로 올라가 제목 자리를 비켜준다(0.35)
-      var sc = 0.67 + (0.35 - 0.67) * shrink; pivot.scale.setScalar(sc);
-      pivot.position.y = -4.2 * (1 - rise) + 0.78 * shrink;
-      // 윗면만 보임(1.4) → 옆면(0) → 밑면이 보이는 올려다보는 각도(-0.48)
-      pivot.rotation.x = 1.4 + (-0.48 - 1.4) * turn + Math.sin(t * 1.3) * 0.025 * rise;
-      pivot.rotation.y = 0.2 + 0.55 * turn + t * 0.06;
-      pivot.rotation.z = Math.sin(t * 1.8) * 0.03 * rise;
-      var lit = ease((t - 1.0) / 1.6) * (0.9 + Math.sin(t * 11) * 0.05 + Math.sin(t * 23.3) * 0.035);
-      mSide.emissiveIntensity = lit * 0.62; mTop.emissiveIntensity = lit * 0.35; mBot.emissiveIntensity = lit * 0.7;
-      renderer.render(scene, cam);
-      raf = requestAnimationFrame(frame);
-    }
-    frame();
-    return { stop: function () { cancelAnimationFrame(raf); window.removeEventListener('resize', fit); renderer.dispose(); } };
-  }
 })();
 </script>
 <div class="cr-screen cr-navwrap"><nav class="cr-nav" aria-label="주요 화면"><div class="cr-nav__in">
