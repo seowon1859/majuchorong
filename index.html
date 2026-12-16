@@ -693,6 +693,31 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
   .cr-cmf__row > img { height: 100%; min-height: 0; }
 }
 
+/* ========== LightMorph: 전등의 빛이 펼쳐져 렌더링 샷이 되는 스크롤 장면 ========== */
+.cr-morph { height: 420svh; position: relative; background: var(--night-900); }
+.cr-morph.is-off { display: none; }
+.cr-morph__pin { position: sticky; top: var(--nav-height); height: calc(100svh - var(--nav-height)); overflow: hidden;
+  background: radial-gradient(ellipse 50% 60% at 50% 48%, rgba(255, 190, 110, .10), rgba(255, 190, 110, 0) 70%); }
+.cr-morph__stage { position: absolute; inset: 0; }
+.cr-morph__stage canvas { width: 100% !important; height: 100% !important; display: block; }
+.cr-morph__credit { position: absolute; top: var(--space-12); left: max(var(--space-16), calc((100cqw - var(--container-max)) / 2 + var(--space-16))); margin: 0;
+  font-size: 12px; letter-spacing: .02em; color: rgba(241, 235, 224, .6); opacity: calc(1 - var(--morph, 0) * 1.4); }
+.cr-morph__line { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; font-family: var(--font-title, serif); font-size: clamp(18px, 1.6vw, 22px);
+  color: #f6f1e8; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); opacity: clamp(0, calc((var(--morph, 0) - .3) * 8), 1); transform: translateY(calc((1 - clamp(0, (var(--morph, 0) - .3) * 8, 1)) * 16px)); }
+.cr-morph.is-end .cr-morph__line { opacity: 0; transition: opacity .4s ease; }
+.cr-morph__hint { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: rgba(241, 235, 224, .7); font-size: 12px; letter-spacing: .2em; opacity: max(0, calc(1 - var(--morph, 0) * 16)); }
+.cr-morph__hint i { width: 1px; height: 30px; background: linear-gradient(rgba(241, 235, 224, .8), rgba(241, 235, 224, 0)); animation: crHintLine 1.8s ease-in-out infinite; transform-origin: top; }
+/* 장면 끝: 빛 상자가 자리 잡은 곳에 진짜 렌더링 갤러리(탭·사진)가 나타난다 */
+.cr-morph__gallery { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+.cr-morph__gallery > .cr-inner { width: 100%; padding-top: var(--space-6); padding-bottom: var(--space-6); }
+.cr-morph__gallery .cr-gallery__img { height: min(64svh, 640px) !important; }
+.cr-morph.is-gallery .cr-morph__gallery { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.cr-morph__stage { transition: opacity .45s ease; }
+.cr-morph.is-gallery .cr-morph__stage { opacity: 0; }
+.cr-morph.is-gallery .cr-morph__hint { opacity: 0; }
+@container screen (max-width: 767px) { .cr-morph__gallery .cr-gallery__img { height: 52svh !important; } }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -1085,14 +1110,21 @@ body { overflow-x: clip; }
     </div>
   </div>
 </section>
-<section class="cr-screen is-night" id="rendering" data-tab="rendering" data-label="Rendering">
-  <div class="cr-inner">
+<section class="cr-screen is-night cr-morph" data-tab="rendering" data-label="Rendering" id="rendering" data-model="model/majuchorong-lamp.json" aria-label="전등의 빛이 렌더링 샷으로 펼쳐지는 장면">
+  <div class="cr-morph__pin">
+    <div class="cr-morph__stage"></div>
+    <p class="cr-morph__credit">Rendering</p>
+    <p class="cr-morph__line">빛을 펼치면, 마주초롱등이 놓인 장면들</p>
+    <div class="cr-morph__gallery"><div class="cr-inner">
     <div class="cr-shots__tabs" role="tablist" aria-label="렌더링과 시나리오">
       <button class="cr-shots__tab" role="tab" id="tab-r" aria-controls="panel-r" aria-selected="true">RENDERING</button>
       <button class="cr-shots__tab" role="tab" id="tab-s" aria-controls="panel-s" aria-selected="false" tabindex="-1">SCENARIO</button>
     </div>
     <div class="cr-gallery__row" role="tabpanel" id="panel-r" aria-labelledby="tab-r"><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-01-pedestal.jpg" style="object-position:50% 50%" alt="나무 좌대 위의 전등"></div><figcaption class="cr-cap"><b>1. GALLERY</b><p>콘크리트 벽 앞, 나무 좌대 위</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-02-white-plinth.jpg" style="object-position:50% 50%" alt="흰 좌대 위의 전등"></div><figcaption class="cr-cap"><b>2. WHITE PLINTH</b><p>흰 좌대 위, 부드러운 자연광</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-03-window.jpg" style="object-position:60% 50%" alt="창가 책상 위의 전등"></div><figcaption class="cr-cap"><b>3. WINDOW DESK</b><p>창가 책상, 오후의 빛</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-04-wood-wall.jpg" style="object-position:50% 50%" alt="나무 벽 앞 선반 위의 전등"></div><figcaption class="cr-cap"><b>4. WOOD WALL</b><p>나무 벽 앞, 저녁의 실내</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/render-05-light-beam.jpg" style="object-position:80% 50%" alt="빛줄기 아래 흰 좌대 위의 전등"></div><figcaption class="cr-cap"><b>5. LIGHT BEAM</b><p>창으로 드는 빛줄기 아래</p></figcaption></figure></div>
     <div class="cr-gallery__row" role="tabpanel" id="panel-s" aria-labelledby="tab-s" hidden><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/sc-01-harmony.jpg" style="object-position:15% 50%" alt="마주 앉아 웃으며 대화하는 두 사람과 밝게 켜진 전등"></div><figcaption class="cr-cap"><b>1. Harmony</b><p>대화가 이어지면 빛이 밝아진다</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/sc-02-discord.jpg" style="object-position:15% 50%" alt="서로 등을 돌린 두 사람과 어두워진 전등"></div><figcaption class="cr-cap"><b>2. Discord</b><p>말다툼이 되면 빛을 거둔다</p></figcaption></figure><figure class="cr-gallery__item" style="margin:0"><div class="cr-gallery__img"><img src="img/sc-03-ambient.jpg" style="object-position:15% 50%" alt="책을 읽으며 이야기하는 두 사람과 은은한 전등"></div><figcaption class="cr-cap"><b>3. Ambient</b><p>공간을 은은하게 채우는 빛</p></figcaption></figure></div>
+  </div>
+</div>
+    <p class="cr-morph__hint"><span>스크롤</span><i></i></p>
   </div>
 </section>
 <section class="cr-screen is-night" data-tab="rendering" data-label="Interaction shot">
@@ -1566,6 +1598,150 @@ body { overflow-x: clip; }
   requestAnimationFrame(loop);
 })();
 </script>
+<script>(function () {   // CMF 다음: 전등 앞모습 → (스크롤) 갓이 돌고 → 빛이 직육면체로 튀어나와 → 전등 둘레를 돌다 → 우리 앞에 줄지어 렌더링 샷이 된다
+  var sec = document.querySelector('.cr-morph'); if (!sec) return;
+  var T = window.THREE, stage = sec.querySelector('.cr-morph__stage');
+  if (!T || !stage) { sec.classList.add('is-off'); return; }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 렌더링 샷 = 장면 끝에 나타나는 갤러리(#panel-r)의 사진들. 빛 상자는 그 사진 자리로 날아간다
+  var slots = [].slice.call(sec.querySelectorAll('#panel-r .cr-gallery__img'));
+  var shots = slots.map(function (d) { var im = d.querySelector('img'); return { src: im.getAttribute('src'), pos: (im.style.objectPosition || '50% 50%').split(' ').map(function (v) { return parseFloat(v) / 100; }) }; });
+  var N = shots.length || 5;
+
+  var renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputEncoding = T.sRGBEncoding;
+  stage.appendChild(renderer.domElement);
+  var scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 100);
+  scene.add(cam);
+  scene.add(new T.HemisphereLight(0xf1ebe0, 0x1d2535, 0.45));
+  var sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(3, 6, 8); scene.add(sun);
+  var rim = new T.DirectionalLight(0xbfd0ff, 0.35); rim.position.set(-5, 3, -4); scene.add(rim);
+  var css = function (n) { return getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || '#888'; };
+  var lin = function (n) { return new T.Color(css(n)).convertSRGBToLinear(); };
+  var mat = {
+    black: new T.MeshStandardMaterial({ color: lin('cmf-matte-black'), roughness: 0.8, metalness: 0.05, flatShading: true, transparent: true }),
+    alu: new T.MeshStandardMaterial({ color: lin('cmf-aluminum'), roughness: 0.2, metalness: 0.45, flatShading: true, transparent: true }),
+    hanji: new T.MeshStandardMaterial({ color: lin('cmf-hanji-ivory'), emissive: new T.Color(0xf2c27a), emissiveIntensity: 0.9, roughness: 0.95, side: T.DoubleSide, transparent: true })
+  };
+  var lamp = new T.Group(); lamp.scale.setScalar(0.01); scene.add(lamp);
+  var bulb = new T.PointLight(0xffc77a, 2.2, 7, 2); bulb.position.set(0.1, 2.0, 0); scene.add(bulb);
+  var shade = new T.Group(); lamp.add(shade);   // 갓(한지 + 리브 + 아랫링): 원통의 가운데 축을 중심으로 돈다
+  var AX = 9.5, AZ = -1, SY = [101.3, 297];      // 갓 축 (mm)
+
+  function geo(g) {
+    var b = function (s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+    var q = new Int16Array(b(g.p)), idx = new Uint32Array(b(g.i)), pos = new Float32Array(q.length);
+    for (var i = 0; i < q.length; i++) pos[i] = q[i] / 10 - (i % 3 === 0 ? AX : i % 3 === 2 ? AZ : 0);
+    var G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setIndex(new T.BufferAttribute(idx, 1));
+    G.computeVertexNormals(); return G;
+  }
+  lamp.position.x = -AX * 0.01; lamp.position.z = -AZ * 0.01;   // 갓 축이 화면 가운데
+  shade.position.set(AX, 0, AZ);
+  function useModel(d) {
+    var g = d.groups, fix = new T.Group(); fix.position.set(AX, 0, AZ); lamp.add(fix);
+    fix.add(new T.Mesh(geo(g.alu), mat.alu)); fix.add(new T.Mesh(geo(g.black), mat.black)); fix.add(new T.Mesh(geo(g.top), mat.black));
+    shade.add(new T.Mesh(geo(g.hanji), mat.hanji)); shade.add(new T.Mesh(geo(g.ribs), mat.black)); shade.add(new T.Mesh(geo(g.ring_bottom), mat.black));
+    lamp.position.x = 0; lamp.position.z = 0;
+    shade.position.set(0, 0, 0); fix.position.set(0, 0, 0);
+  }
+  function usePrimitive() {
+    var box = function (w, h, d, m, x, y, z, p) { var o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); (p || lamp).add(o); return o; };
+    box(226, 40, 186, mat.black, -AX, 20, 0); box(220, 3, 180, mat.alu, -AX, 41.5, 0); box(20, 310, 20, mat.alu, -100 - AX, 200, 0); box(200, 20, 20, mat.alu, -AX, 345, 0);
+    var p = new T.Mesh(new T.CylinderGeometry(55, 55, 196, 48, 1, true), mat.hanji); p.position.y = 199; shade.add(p);
+    lamp.position.x = 0; shade.position.set(0, 0, 0);
+  }
+  fetch(sec.dataset.model).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(useModel).catch(usePrimitive);
+
+  // 빛 직육면체: 따뜻하게 빛나는 상자 + 앞면에 렌더링 샷(처음엔 투명) + 부드러운 빛 번짐
+  var glowTex = (function () { var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,214,150,.9)'); r.addColorStop(.35, 'rgba(255,190,110,.35)'); r.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+  var loader = new T.TextureLoader(), cubes = [];
+  for (var i = 0; i < N; i++) {
+    var body = new T.MeshBasicMaterial({ color: 0xffd8a0, transparent: true });
+    var m = new T.Mesh(new T.BoxGeometry(1, 1, 1), body);
+    var face = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    var pl = new T.Mesh(new T.PlaneGeometry(1, 1), face); pl.position.z = 0.51; m.add(pl);
+    var halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+    scene.add(halo);
+    if (shots[i]) (function (f, s) { loader.load(s.src, function (tx) { tx.encoding = T.sRGBEncoding; f.map = tx; f.needsUpdate = true; f.userData.img = tx.image; f.userData.pos = s.pos; fitAll(); }); })(face, shots[i]);
+    m.visible = false; scene.add(m); cubes.push({ m: m, body: body, face: face, halo: halo });
+  }
+  // 앞면 사진을 판 비율에 맞게 잘라 보이게 (object-fit: cover)
+  function fit(f) {
+    var im = f.userData.img; if (!im || !f.map) return;
+    var ia = im.width / im.height, pa = f.userData.aspect || .34, tx = f.map, px = f.userData.pos[0], py = f.userData.pos[1];
+    if (ia > pa) { tx.repeat.set(pa / ia, 1); tx.offset.set((1 - pa / ia) * px, 0); } else { tx.repeat.set(1, ia / pa); tx.offset.set(0, (1 - ia / pa) * (1 - py)); }
+  }
+  function fitAll() { cubes.forEach(function (c) { fit(c.face); }); }
+
+  var W = 1, H = 1;
+  function size() { W = stage.clientWidth; H = stage.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+  size(); window.addEventListener('resize', function () { size(); fitAll(); draw(); });
+
+  var cl = function (x) { return Math.max(0, Math.min(1, x)); }, seg = function (p, a, b) { return cl((p - a) / (b - a)); };
+  var eio = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, eo = function (t) { return 1 - Math.pow(1 - t, 3); };
+  var back = function (t) { var c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  var V = function (x, y, z) { return new T.Vector3(x, y, z); };
+  var tmpQ = new T.Quaternion(), tmpE = new T.Euler(), camFront = V(0, 1.8, 9.6), camSide = V(3.4, 2.9, 8.6), look = V(0, 1.72, 0);
+
+  var p = 0, shown = 0, HOLD = .86, last = performance.now(), running = false;
+  function progress() { var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight; return cl(-r.top / Math.max(1, span)); }
+  function draw() {
+    var now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+    shown += (p - shown) * Math.min(1, dt * 7); var raw = reduce ? p : shown, q = Math.min(1, raw / HOLD);   // HOLD 뒤로는 갤러리를 보여 주며 멈춤
+    // 카메라: 앞모습 → 비스듬히(빛이 도는 걸 보기 좋게) → 다시 앞모습
+    var side = eio(seg(q, .30, .50)) * (1 - eio(seg(q, .62, .80)));
+    var far = Math.max(1, .58 / cam.aspect);   // 세로로 긴 휴대폰 화면에서는 조금 물러나서 전등이 다 보이게
+    cam.position.copy(camFront).lerp(camSide, side).sub(look).multiplyScalar(far).add(look); cam.lookAt(look); cam.updateMatrixWorld();
+    // 갓이 돈다
+    shade.rotation.y = eio(seg(q, .06, .34)) * Math.PI * 2.2 + q * .6;
+    var out = seg(q, .26, .40), fade = eio(seg(q, .80, .94));
+    mat.hanji.emissiveIntensity = .9 * (1 - .75 * out);
+    bulb.intensity = 2.2 * (1 - .7 * out) * (1 - fade);
+    ['black', 'alu', 'hanji'].forEach(function (k) { mat[k].opacity = 1 - fade; mat[k].depthWrite = fade < .5; });
+    lamp.visible = fade < 1;
+    // 빛 직육면체
+    var Dp = 4, hh = 2 * Dp * Math.tan(T.MathUtils.degToRad(cam.fov / 2)), ww = hh * cam.aspect, sr = stage.getBoundingClientRect();
+    var orbit = eio(seg(q, .40, .66)), toFront = eio(seg(q, .64, .86)), pop = back(seg(q, .26, .40)), img = seg(q, .76, .9);
+    cubes.forEach(function (c, i) {
+      var vis = q > .26; c.m.visible = vis; c.halo.visible = vis && toFront < 1;
+      if (!vis) return;
+      // ① 갓 안에서 바깥으로 튀어나옴 → ② 반지름을 키우며 전등 둘레를 돈다
+      var a0 = i / N * Math.PI * 2 + shade.rotation.y, a = a0 + orbit * Math.PI * 1.6;
+      var r = (.08 + .62 * pop) * (1 - orbit) + 2.35 * orbit;
+      var y = 1.99 + (i - (N - 1) / 2) * .16 * orbit + Math.sin(a * 2) * .12 * orbit;
+      var P = V(Math.sin(a) * r, y, Math.cos(a) * r);
+      var S = V(.34, 1.5 * (.4 + .6 * pop), .1);
+      tmpE.set(0, a, Math.sin(a) * .15 * orbit); var Q = new T.Quaternion().setFromEuler(tmpE);
+      // ③ 우리 앞으로 와서 나란히 — 카메라 앞 Dp 거리의 판, 화면을 꽉 채우는 세로 띠 다섯 장 (사이 4px: 전등의 살대처럼)
+      if (toFront > 0) {
+        var R = slots[i] ? slots[i].getBoundingClientRect() : { left: sr.left + sr.width * i / N, top: sr.top, width: sr.width / N, height: sr.height };
+        var cx = (R.left + R.width / 2 - sr.left) / W, cy = (R.top + R.height / 2 - sr.top) / H, fw = R.width / W * ww, fh = R.height / H * hh;
+        var off = V((cx - .5) * ww, (.5 - cy) * hh, -Dp).applyMatrix4(cam.matrixWorld);
+        var k = eio(cl(toFront * 1.15 - i * .035));
+        P.lerp(off, k); Q.slerp(cam.quaternion, k); S.lerp(V(fw, fh, .02), k);
+        c.face.userData.aspect = fw / fh;
+      }
+      c.m.position.copy(P); c.m.quaternion.copy(Q); c.m.scale.copy(S);
+      c.face.opacity = img; c.body.color.setRGB(1, .85 - .1 * img, .63 - .2 * img);
+      c.body.opacity = 1;
+      c.halo.position.copy(P); var hs = 1.6 * (1 - toFront) + .2; c.halo.scale.set(hs, hs * 1.6, 1); c.halo.material.opacity = (1 - toFront) * .9;
+    });
+    fitAll();
+    sec.style.setProperty('--morph', q.toFixed(3));
+    sec.classList.toggle('is-end', q > .72);
+    sec.classList.toggle('is-gallery', raw > HOLD + .01);   // 빛 상자가 자리 잡으면 진짜 갤러리로 바꿔 끼운다 (탭·사진 넓히기 그대로)
+    renderer.render(scene, cam);
+    if (Math.abs(p - shown) > .0005 && running) requestAnimationFrame(draw); else rafOn = false;
+  }
+  var rafOn = false;
+  function kick() { p = progress(); if (!rafOn && running) { rafOn = true; last = performance.now(); requestAnimationFrame(draw); } }
+  new IntersectionObserver(function (es) { running = es[0].isIntersecting; if (running) kick(); }, { rootMargin: '200px 0px' }).observe(sec);
+  window.addEventListener('scroll', kick, { passive: true });
+  draw();
+})();
+</script>
 <script>(function () {   // 글자와 그림이 날아온다: 스크롤해서 화면에 들어오는 순간 한 번
   if (!('IntersectionObserver' in window)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1573,7 +1749,7 @@ body { overflow-x: clip; }
   var PIC = 'figure, .cr-intro__media, .cr-story__media, .cr-cmf__row > img, .cr-dims__fig';
   var items = [];
   document.querySelectorAll('section.cr-screen').forEach(function (sec) {
-    if (sec.closest('#splash')) return;
+    if (sec.closest('#splash') || sec.classList.contains('cr-morph')) return;
     var found = Array.prototype.slice.call(sec.querySelectorAll(PIC + ', ' + TEXT));
     found.forEach(function (n) {
       for (var p = n.parentElement; p && p !== sec; p = p.parentElement) if (found.indexOf(p) >= 0) return;   // 바깥 덩어리만 (사진 속 캡션은 사진과 함께)
