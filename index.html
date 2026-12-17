@@ -811,6 +811,22 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
 /* ========== 글씨는 모두 왼쪽에서 날아온다 — 덩어리마다 빠르기만 다르게 ========== */
 html.cr-fly-on .cr-fly.is-text { transition: opacity calc(var(--fdur, 1.2s) * .8) ease var(--fd, 0s), transform var(--fdur, 1.2s) cubic-bezier(.16, .84, .3, 1) var(--fd, 0s), filter calc(var(--fdur, 1.2s) * .8) ease var(--fd, 0s); }
 
+/* ========== 첫 화면: 사진은 가운데에서 조금 오른쪽, 제목과 글이 사진 위로 겹친다 ========== */
+@container screen (min-width: 1024px) {
+  .cr-intro:not(.cr-intro--kw) { position: relative; display: block; }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__media { position: absolute; top: 0; bottom: 0; left: 24%; right: 0; min-height: 0; }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__media > img { object-position: 62% 62% !important; }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(245, 241, 233, 1) 0%, rgba(245, 241, 233, .82) 12%, rgba(245, 241, 233, .35) 24%, rgba(245, 241, 233, 0) 38%); }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__text { position: relative; z-index: 1; width: 56%; min-height: calc(100svh - var(--nav-height)); box-sizing: border-box; }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__text > * { max-width: 680px; }
+}
+
+/* ========== CMF: 오른쪽 도형들이 길게 늘어난 채 왼쪽·오른쪽에서 날아와 제자리로 ========== */
+html.cr-fly-on .cr-fly.is-streak { transform: translate3d(var(--fx, -60vw), 0, 0) scaleX(var(--sx, 3)); transform-origin: var(--fo, 100% 50%); filter: blur(5px);
+  transition: opacity .9s ease var(--fd, 0s), transform var(--fdur, 1.4s) cubic-bezier(.2, .9, .25, 1) var(--fd, 0s), filter 1s ease var(--fd, 0s); }
+html.cr-fly-on .cr-fly.is-streak.is-in { transform: none; filter: none; }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -1125,7 +1141,6 @@ body { overflow-x: clip; }
           <li><span>이어진 요소</span>원통형 한지 갓, 따뜻한 색온도의 조명</li>
           <li><span>디자인 요소</span>따뜻한 한지 재질의 갓형 전등</li>
         </ul>
-        <p class="cr-body">부드럽고 따뜻한 빛으로 편안한 분위기를 만든다. 대화에 대한 심리적 부담을 낮추고, 자연스럽게 마음을 열 수 있는 환경을 만든다.</p>
       </div>
       <div class="cr-kd__shots">
         <figure style="margin:0"><div class="cr-gallery__img"><img src="img/detail-hanji-shade.jpg" alt="불 켜진 한지 갓 클로즈업"></div>
@@ -1147,7 +1162,6 @@ body { overflow-x: clip; }
           <li><span>이어진 요소</span>검정 프레임과 알루미늄 프로파일의 조화</li>
           <li><span>디자인 요소</span>검정 프레임과 한지의 조화</li>
         </ul>
-        <p class="cr-body">특별한 상황을 위한 조명보다, 일상 공간에 자연스럽게 스며드는 오브제로 기능한다. 캐주얼하고 깔끔한 디자인을 지향한다.</p>
       </div>
       <div class="cr-kd__shots">
         <figure style="margin:0"><div class="cr-gallery__img"><img src="img/detail-base-corner.jpg" alt="베이스 모서리의 검정 결합부와 알루미늄"></div>
@@ -1169,7 +1183,6 @@ body { overflow-x: clip; }
           <li><span>이어진 요소</span>청사초롱의 원통 갓과 살대, 매달린 구조</li>
           <li><span>디자인 요소</span>기둥과 가로 암이 갓을 매다는 ㄷ자 실루엣</li>
         </ul>
-        <p class="cr-body">청사초롱을 들고 소중한 사람을 찾아가던 모습에서 착안했다. 원통형 갓과 살대, 손에 들린 듯 매달린 구조 같은 전통 초롱의 형태를 알루미늄 프로파일과 3D 프린팅 결합부로 현대적으로 다시 풀어냈다.</p>
       </div>
       <div class="cr-kd__shots">
         <figure style="margin:0"><div class="cr-gallery__img"><img src="img/detail-top-joint.jpg" alt="갓을 매다는 상단 행거와 결합부"></div>
@@ -1857,10 +1870,22 @@ body { overflow-x: clip; }
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var TEXT = 'h1, h2, h3, p, ul, dl, table, .cr-kd__idx, .cr-cat, .cr-shots__tabs, .cr-lt-wrap, .cr-sw';
   var PIC = 'figure, .cr-intro__media, .cr-story__media, .cr-cmf__row > img, .cr-dims__fig';
-  var items = [];
+  var items = [], rows = [];
   document.querySelectorAll('section.cr-screen').forEach(function (sec) {
     if (sec.closest('#splash') || sec.classList.contains('cr-morph')) return;
-    var found = Array.prototype.slice.call(sec.querySelectorAll(PIC + ', ' + TEXT));
+    // CMF: 오른쪽 도형(스와치·사진)은 하나하나 길게 늘어난 채 날아온다 — 줄마다 왼쪽·오른쪽 번갈아
+    sec.querySelectorAll('.cr-cmf__row').forEach(function (row, r) {
+      [].forEach.call(row.children, function (c, j) {
+        var fromLeft = r % 2 === 0;
+        c.classList.add('cr-fly', 'is-streak'); c._streak = true;
+        c.style.setProperty('--fx', (fromLeft ? -1 : 1) * (55 + j * 15) + 'vw');
+        c.style.setProperty('--fo', fromLeft ? '100% 50%' : '0% 50%');
+        c.style.setProperty('--sx', (2.6 + j * .8).toFixed(1));
+        c.style.setProperty('--fdur', (1.1 + j * .25 + r * .15).toFixed(2) + 's');
+      });
+      rows.push(row);   // 늘어난 도형은 화면 밖에 있어 줄(row)을 보고 출발시킨다
+    });
+    var found = Array.prototype.slice.call(sec.querySelectorAll(PIC + ', ' + TEXT)).filter(function (n) { return !n.closest('.cr-cmf__row'); });
     found.forEach(function (n) {
       for (var p = n.parentElement; p && p !== sec; p = p.parentElement) if (found.indexOf(p) >= 0) return;   // 바깥 덩어리만 (사진 속 캡션은 사진과 함께)
       if (n.closest('.cr-nav, .cr-ix__live, button')) return;
@@ -1870,6 +1895,7 @@ body { overflow-x: clip; }
   document.documentElement.classList.add('cr-fly-on');
   var speeds = [.8, 1.6, 1.1, 2.1, 1.35, .95, 1.8];   // 글씨 덩어리마다 빠르기만 다르게 (초)
   function aim(n, i) {   // 글씨: 모두 왼쪽에서 · 그림: 닿아 있는 화면 끝 쪽에서, 아니면 아래에서 조금 작게
+    if (n._streak) return;
     if (!n._pic) { n.classList.add('is-text'); n.style.setProperty('--fx', '-14vw'); n.style.setProperty('--fy', '0px'); n.style.setProperty('--fdur', speeds[i % speeds.length] + 's'); return; }
     var r = n.getBoundingClientRect(), W = document.documentElement.clientWidth;
     if (r.right >= W - 2 && r.left > 2) { n.style.setProperty('--fx', '16vw'); n.style.setProperty('--fy', '0px'); }
@@ -1887,6 +1913,10 @@ body { overflow-x: clip; }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     items.forEach(function (n) { io.observe(n); });
+    var rio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; [].forEach.call(e.target.children, function (c) { c.classList.add('is-in'); }); rio.unobserve(e.target); });
+    }, { threshold: 0.2 });
+    rows.forEach(function (r) { rio.observe(r); });
   }
   (function wait() {   // 시작 화면이 사라진 뒤에 날아오기 시작
     if (document.getElementById('splash')) return setTimeout(wait, 150);
