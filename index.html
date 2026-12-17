@@ -1606,8 +1606,9 @@ body { overflow-x: clip; }
   function closePort() {
     var a = ard; ard = null;
     if (!a) return;
-    try { if (a.reader) a.reader.cancel().catch(function () {}); } catch (e) {}
-    setTimeout(function () { try { a.port.close().catch(function () {}); } catch (e) {} }, 100);
+    var r = a.reader; a.reader = null;
+    var done = function () { try { if (r) r.releaseLock(); } catch (e) {} try { a.port.close().catch(function () {}); } catch (e) {} };
+    try { if (r) r.cancel().then(done, done); else done(); } catch (e) { done(); }
   }
   // 한 줄을 읽어 소리 값으로: "vol:55 light:80 state:1"(마주초롱등 코드), "volume=55", "p2p:180", 숫자만 있는 줄 모두 받는다
   function parseLine(ln) {
@@ -1619,31 +1620,48 @@ body { overflow-x: clip; }
     if (vol === undefined) return null;
     return { vol: Math.max(0, Math.min(100, vol)), light: m.light, state: m.state };
   }
+  // 포트에서 글자를 읽는다. 아두이노가 다시 시작될 때 생기는 깨진 글자(프레이밍·브레이크 오류)나
+  // 잠깐 밀린 버퍼(오버런)는 끊긴 게 아니므로, 읽기를 새로 시작해 계속 듣는다.
+  function pump(me) {
+    if (ard !== me) return;
+    if (!me.port.readable) { lost(); return; }
+    var reader = me.port.readable.getReader(), dec = new TextDecoder(), buf = '';
+    me.reader = reader;
+    (function read() {
+      reader.read().then(function (r) {
+        if (r.done || ard !== me) return;
+        buf += dec.decode(r.value, { stream: true });
+        var lines = buf.split(/\r?\n/); buf = lines.pop();
+        if (buf.length > 2000) buf = '';
+        lines.forEach(function (ln) {
+          if (!ln.trim()) return;
+          // 포트를 연 직후 1.5초 안에 오는 줄은 아두이노가 다시 시작되기 전에 쌓여 있던 것이라 버린다
+          if (performance.now() - me.opened < 1500) return;
+          me.alive = performance.now(); me.last = ln.trim().slice(0, 60);
+          if (/^\s*#/.test(ln)) return;   // '# calibrated …' 같은 안내 줄
+          var d = parseLine(ln);
+          if (!d) return;
+          if (!me.at) note('전등의 소리 센서로 듣는 중이에요');
+          me.vol = d.vol; me.light = d.light !== undefined ? d.light / 100 : null;
+          me.state = d.state !== undefined ? (STATES[d.state | 0] || 'silent') : null;
+          me.at = performance.now();
+        });
+        read();
+      }).catch(function () {
+        try { reader.releaseLock(); } catch (e) {}
+        if (ard !== me) return;
+        me.errs = (me.errs || 0) + 1;
+        if (me.port.readable && me.errs < 50) setTimeout(function () { pump(me); }, 30);
+        else lost();
+      });
+    })();
+  }
   function openPort(port, baud) {
     return port.open({ baudRate: baud }).then(function () {
       ard = { port: port, baud: baud, vol: 0, light: null, state: 'silent', at: 0, alive: 0, last: '', opened: performance.now() };
       // 포트를 열면 아두이노 우노가 다시 시작된다(약 1.5초) → 3초 동안 주변 소음을 잰 뒤에 값을 보내기 시작한다
       setMode('lamp'); note('전등을 준비하는 중이에요. 3초 동안 조용히 해주세요');
-      var dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(function () {});
-      var reader = dec.readable.getReader(), buf = ''; ard.reader = reader;
-      var me = ard;
-      (function read() {
-        reader.read().then(function (r) {
-          if (r.done || ard !== me) return;
-          buf += r.value; var lines = buf.split(/\r?\n/); buf = lines.pop();
-          lines.forEach(function (ln) {
-            if (!ln.trim()) return;
-            me.alive = performance.now(); me.last = ln.trim().slice(0, 60);
-            var d = parseLine(ln);
-            if (!d) return;
-            if (!me.at) note('전등의 소리 센서로 듣는 중이에요');
-            me.vol = d.vol; me.light = d.light !== undefined ? d.light / 100 : null;
-            me.state = d.state !== undefined ? (STATES[d.state | 0] || 'silent') : null;
-            me.at = performance.now();
-          });
-          read();
-        }).catch(function () { if (ard === me) lost(); });
-      })();
+      pump(ard);
     });
   }
   function startSerial() {
@@ -1793,9 +1811,9 @@ body { overflow-x: clip; }
   var last = performance.now();
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
-    if (mode === 'lamp' && ard && ard.at && now - ard.at > 3000) lost();   // 값이 3초 넘게 안 오면 연결이 끊긴 것
+    if (mode === 'lamp' && ard && ard.at && now - ard.at > 6000) lost();   // 값이 6초 넘게 안 오면 연결이 끊긴 것 (아두이노 재시작+소음 측정은 약 4.5초)
     if (mode === 'lamp' && ard && !ard.at && !ard.alive && ard.baud === 115200 && now - ard.opened > 7000) retry9600();   // 7초 동안 글자가 하나도 없으면 9600으로 다시
-    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > (ard.baud === 115200 ? 10000 : 6000)) noData();   // 그래도 값이 없으면 안내
+    if (mode === 'lamp' && ard && !ard.at && now - ard.opened > (ard.baud === 115200 ? 12000 : 8000)) noData();   // 그래도 값이 없으면 안내
     if (mode === 'lamp' && ard && ard.at) {          // 전등 센서: 소리 값은 전등 것을 그대로
       vol += (ard.vol - vol) * Math.min(1, dt * 12);
       if (ard.light !== null) {                       // 마주초롱등 코드: 밝기·판단도 전등 것을 그대로
