@@ -827,6 +827,34 @@ html.cr-fly-on .cr-fly.is-streak { transform: translate3d(var(--fx, -60vw), 0, 0
   transition: opacity .9s ease var(--fd, 0s), transform var(--fdur, 1.4s) cubic-bezier(.2, .9, .25, 1) var(--fd, 0s), filter 1s ease var(--fd, 0s); }
 html.cr-fly-on .cr-fly.is-streak.is-in { transform: none; filter: none; }
 
+/* ========== 디자인 키워드: 그림 왼쪽(화면 왼쪽 끝까지) · 글 오른쪽, 글씨는 두 배 ========== */
+.cr-kd__idx { font-size: 26px; line-height: 34px; }
+.cr-kd__en { font-size: 52px; line-height: 62px; letter-spacing: -.01em; margin-top: var(--space-4); }
+.cr-kd__ko { font-size: 30px; line-height: 42px; margin: var(--space-3) 0 var(--space-8); padding-bottom: 0; }
+.cr-kd__link li { font-size: 24px; line-height: 36px; padding: var(--space-4) 0; gap: var(--space-6); }
+.cr-kd__link li span { width: 132px; }
+@container screen (min-width: 1024px) {
+  .cr-kd { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .cr-kd__shots { order: -1; margin-left: calc(-1 * var(--edge)); margin-right: 0 !important; }
+  .cr-kd__shots figure:first-child .cr-cap { padding-left: var(--space-16); }
+  .cr-kd__shots figure:last-child .cr-cap { padding-right: var(--space-6); }
+}
+@container screen (max-width: 767px) {
+  .cr-kd__idx { font-size: 18px; line-height: 26px; }
+  .cr-kd__en { font-size: 34px; line-height: 42px; }
+  .cr-kd__ko { font-size: 22px; line-height: 32px; }
+  .cr-kd__link li { font-size: 18px; line-height: 28px; }
+  .cr-kd__link li span { width: 96px; }
+}
+
+/* ========== 디자인 계기: 제목·소제목 크게 ========== */
+.cr-story__title { font-size: 64px; line-height: 76px; letter-spacing: -.02em; }
+.cr-story .cr-meta { font-size: 30px; line-height: 42px; margin: var(--space-4) 0 var(--space-10, 40px); }
+@container screen (max-width: 767px) {
+  .cr-story__title { font-size: 42px; line-height: 52px; }
+  .cr-story .cr-meta { font-size: 22px; line-height: 32px; }
+}
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
