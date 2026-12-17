@@ -792,6 +792,25 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
   28% { transform: translate(-50%, calc(-50% + 36px)); opacity: 1; }
   100% { transform: translate(-50%, calc(-50% - 85vh)); opacity: 0; } }
 
+/* ========== 제목과 설명을 나누던 가로선 없앰 (모든 화면) ========== */
+.cr-title, .cr-intro__name, .cr-kd__ko, .cr-story__title, .cr-dims__head { border-bottom: 0; }
+.cr-title, .cr-intro__name, .cr-story__title { padding-bottom: var(--space-3); }
+
+/* ========== 첫 화면(Concept) 글씨: 제목 빼고 두 배 ========== */
+.cr-intro:not(.cr-intro--kw) .cr-intro__text > * { max-width: 600px; }
+.cr-intro:not(.cr-intro--kw) .cr-intro__text .cr-meta { font-size: 26px; line-height: 36px; margin: var(--space-6) 0 var(--space-8); }
+.cr-intro:not(.cr-intro--kw) .cr-intro__text .cr-body { font-size: 32px; line-height: 48px; font-weight: 500; margin: 0 0 var(--space-6); max-width: 600px; }
+.cr-intro:not(.cr-intro--kw) .cr-intro__text .cr-body + .cr-body { font-weight: 400; color: var(--ink-muted); }
+.cr-intro:not(.cr-intro--kw) .cr-intro__one { font-size: 36px; line-height: 50px; margin-top: var(--space-8); }
+@container screen (max-width: 1023px) {
+  .cr-intro:not(.cr-intro--kw) .cr-intro__text .cr-meta { font-size: 20px; line-height: 28px; }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__text .cr-body { font-size: 24px; line-height: 36px; }
+  .cr-intro:not(.cr-intro--kw) .cr-intro__one { font-size: 26px; line-height: 38px; }
+}
+
+/* ========== 글씨는 모두 왼쪽에서 날아온다 — 덩어리마다 빠르기만 다르게 ========== */
+html.cr-fly-on .cr-fly.is-text { transition: opacity calc(var(--fdur, 1.2s) * .8) ease var(--fd, 0s), transform var(--fdur, 1.2s) cubic-bezier(.16, .84, .3, 1) var(--fd, 0s), filter calc(var(--fdur, 1.2s) * .8) ease var(--fd, 0s); }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -1070,10 +1089,10 @@ body { overflow-x: clip; }
   <div class="cr-intro">
     <div class="cr-intro__text">
       <h1 class="cr-intro__name">마주초롱등</h1>
-      <p class="cr-meta">Sound-reactive table lamp</p>
-      <p class="cr-body">대화가 이어질 때만 빛이 나고, 언성이 높아지면 꺼지는<br>청사초롱 모티브의 소통 유도형 전등.</p>
-      <p class="cr-body">말의 무게를 가볍게 여기고 소통이 부재한 현대 사회의 문제를 조명이라는 매개체로 환기하고, 서로를 존중하는 대화의 중요성을 일깨운다.</p>
-      <p class="cr-intro__one">서로 마주할 때 비로소 밝아지는 빛</p>
+      <p class="cr-meta">Sound-reactive lamp</p>
+      <p class="cr-body">대화가 이어질 때만 빛이 나는<br>소통 유도형 전등</p>
+      <p class="cr-body">말을 가볍게 여기고 소통이 부재한<br>현대 사회의 문제 해결</p>
+      <p class="cr-intro__one">서로 마주할 때<br>비로소 밝아지는 빛</p>
     </div>
     <div class="cr-intro__media"><img src="img/render-03-window.jpg" style="object-position:50% 85%" alt="창가 책상 위에 불 켜진 마주초롱등"></div>
   </div>
@@ -1850,20 +1869,21 @@ body { overflow-x: clip; }
     });
   });
   document.documentElement.classList.add('cr-fly-on');
-  function aim(n) {   // 그림은 닿아 있는 화면 끝 쪽에서, 아니면 아래에서 조금 작게
-    if (!n._pic) return;
+  var speeds = [.8, 1.6, 1.1, 2.1, 1.35, .95, 1.8];   // 글씨 덩어리마다 빠르기만 다르게 (초)
+  function aim(n, i) {   // 글씨: 모두 왼쪽에서 · 그림: 닿아 있는 화면 끝 쪽에서, 아니면 아래에서 조금 작게
+    if (!n._pic) { n.classList.add('is-text'); n.style.setProperty('--fx', '-14vw'); n.style.setProperty('--fy', '0px'); n.style.setProperty('--fdur', speeds[i % speeds.length] + 's'); return; }
     var r = n.getBoundingClientRect(), W = document.documentElement.clientWidth;
     if (r.right >= W - 2 && r.left > 2) { n.style.setProperty('--fx', '16vw'); n.style.setProperty('--fy', '0px'); }
     else if (r.left <= 2 && r.right < W - 2) { n.style.setProperty('--fx', '-16vw'); n.style.setProperty('--fy', '0px'); }
     else { n.style.setProperty('--fy', '90px'); n.style.setProperty('--fs', '.94'); }
   }
   function start() {
-    items.forEach(aim);
+    items.forEach(function (n, i) { aim(n, i); });
     var io = new IntersectionObserver(function (es) {
       var k = 0;
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
-        e.target.style.setProperty('--fd', Math.min(k++, 7) * 0.09 + 's');   // 같이 들어온 것끼리 차례로
+        e.target.style.setProperty('--fd', (e.target._pic ? Math.min(k, 7) * 0.09 : 0) + 's'); k++;   // 그림은 차례로, 글씨는 한꺼번에 출발해 빠르기 차이로 흩어져 도착
         e.target.classList.add('is-in'); io.unobserve(e.target);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
