@@ -855,6 +855,25 @@ html.cr-fly-on .cr-fly.is-streak.is-in { transform: none; filter: none; }
   .cr-story .cr-meta { font-size: 22px; line-height: 32px; }
 }
 
+/* ========== Arduino Logic: 밝기 흐름 막대 — 왼쪽부터 오른쪽 끝까지 차례로 드러난다 ========== */
+/* 밝아짐(3초) · 유지(4초) · 은은하게 내려감(3초) · 갈등 즉시 꺼짐 — 칸 폭은 시간 비율 */
+.cr-lt-bars { display: flex; align-items: flex-end; gap: var(--space-1); height: 96px; margin-top: var(--space-8); }
+.cr-lt-bars i { display: block; height: 100%; }
+.cr-lt-bars .is-up { flex: 3; height: 70%; background: linear-gradient(90deg, var(--glow-soft), var(--glow)); }
+.cr-lt-bars .is-hold { flex: 4; background: var(--glow); }
+.cr-lt-bars .is-down { flex: 3; background: linear-gradient(90deg, var(--glow), var(--glow-soft) 85%); }
+.cr-lt-bars .is-off { flex: 1; height: 8px; background: var(--hong); }
+html.cr-fly-on .cr-lt-bars[data-wipe] { clip-path: inset(0 100% 0 0); transition: clip-path 2.6s cubic-bezier(.45, 0, .2, 1) .2s; }
+html.cr-fly-on .cr-lt-bars[data-wipe].is-in { clip-path: inset(0 0 0 0); }
+
+/* ========== 디자인 키워드 02: 사진은 오른쪽(화면 오른쪽 끝까지) · 글 왼쪽 ========== */
+@container screen (min-width: 1024px) {
+  .cr-kd.is-flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .cr-kd.is-flip .cr-kd__shots { order: 0; margin-left: 0; margin-right: calc(-1 * var(--edge)) !important; }
+  .cr-kd.is-flip .cr-kd__shots figure:first-child .cr-cap { padding-left: var(--space-6); }
+  .cr-kd.is-flip .cr-kd__shots figure:last-child .cr-cap { padding-right: var(--space-16); }
+}
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -1181,7 +1200,7 @@ body { overflow-x: clip; }
 </section>
 <section class="cr-screen" data-tab="concept" data-label="Keyword 02">
   <div class="cr-inner">
-    <div class="cr-kd">
+    <div class="cr-kd is-flip">
       <div>
         <div class="cr-kd__idx">KEYWORD 02</div>
         <h2 class="cr-kd__en">Everyday Harmony</h2>
@@ -1325,6 +1344,7 @@ body { overflow-x: clip; }
             <tr><th>TIME<span>걸리는 시간</span></th><td>3초</td><td>4초</td><td>3초</td><td>즉시</td></tr>
           </tbody>
         </table>
+        <div class="cr-lt-bars" data-wipe aria-hidden="true"><i class="is-up"></i><i class="is-hold"></i><i class="is-down"></i><i class="is-off"></i></div>
       </div>
     </div>
   </div>
@@ -1945,6 +1965,10 @@ body { overflow-x: clip; }
       es.forEach(function (e) { if (!e.isIntersecting) return; [].forEach.call(e.target.children, function (c) { c.classList.add('is-in'); }); rio.unobserve(e.target); });
     }, { threshold: 0.2 });
     rows.forEach(function (r) { rio.observe(r); });
+    var wio = new IntersectionObserver(function (es) {   // data-wipe: 왼쪽부터 드러나는 것 (Arduino Logic 밝기 막대)
+      es.forEach(function (e) { if (e.isIntersecting) { e.target._wipe.classList.add('is-in'); wio.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-wipe]').forEach(function (w) { var box = w.parentElement; box._wipe = w; wio.observe(box); });   // 가려진 막대 대신 그 칸을 본다
   }
   (function wait() {   // 시작 화면이 사라진 뒤에 날아오기 시작
     if (document.getElementById('splash')) return setTimeout(wait, 150);
