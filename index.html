@@ -1848,7 +1848,7 @@ body { overflow-x: clip; }
     [].forEach.call($('steps').children, function (li) { li.className = li.dataset.s === shown ? 'on' : ''; });
   }
   // 모드별 세모 자리 (0–100 눈금, 대화 기준 25 · 갈등 기준 80)
-  var PIN_AT = { silent: 6, talk: 52, conflict: 92 }, pinV = PIN_AT.silent;
+  var PIN_AT = { silent: 6, talk: 52, conflict: 92 }, pinV = PIN_AT.silent, PIN_FALL = 15;   // 왼쪽으로 1초에 15칸 (대화 자리 → 맨 왼쪽 약 3초)
   var last = performance.now();
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
@@ -1869,8 +1869,12 @@ body { overflow-x: clip; }
       vol += (target - vol) * Math.min(1, dt * 8);
       step(dt, target);
     }
-    var ps = state === 'keep' ? 'talk' : state;
-    pinV += ((PIN_AT[ps] !== undefined ? PIN_AT[ps] : PIN_AT.silent) - pinV) * Math.min(1, dt * 1.6);
+    // 세모 자리: 말소리가 대화 기준 이상이면 '대화' 자리로, 갈등이면 '갈등' 자리로 다가가고,
+    // 소리가 작아지면(전등은 아직 밝게 유지 중이어도) 곧바로 왼쪽으로 조금씩 미끄러진다
+    var ps = state === 'conflict' ? 'conflict' : vol >= TALK ? 'talk' : 'silent';
+    var goal = PIN_AT[ps];
+    if (goal >= pinV) pinV += (goal - pinV) * Math.min(1, dt * 1.6);   // 오른쪽으로는 부드럽게 다가감
+    else pinV = Math.max(goal, pinV - dt * PIN_FALL);                  // 왼쪽으로는 일정한 속도로 천천히
     render(); if (three && ixSeen) three.draw(dt);   // 3D 전등은 화면에 보일 때만 그린다
     requestAnimationFrame(loop);
   }
