@@ -1834,9 +1834,9 @@ body { overflow-x: clip; }
   // ---------- 화면 ----------
   function render() {
     var shown = state === 'keep' ? 'talk' : state;   // '대화 유지'는 '대화'로 표시
-    // 조용할 때(침묵)는 '30 이하', 그 밖에는 0–100 → 약 30–90dB (추정값)
+    // 데시벨은 모드와 상관없이 늘 지금 값: 0–100 → 약 30–90dB (추정값), 30 이하면 '30 이하'
     var db = Math.round(30 + Math.max(0, Math.min(100, vol)) * 0.6);
-    var txt = shown === 'silent' ? '30<small>이하</small>' : String(db);
+    var txt = db <= 30 ? '30<small>이하</small>' : String(db);
     if ($('val').innerHTML !== txt) $('val').innerHTML = txt;
     $('bright').textContent = String(Math.round(level * 100)).padStart(2, '0') + '%';
     // 세모(게이지)는 정확한 값을 따라 떨지 않고, 전등처럼 지금 모드의 자리로 천천히 옮겨 간다
