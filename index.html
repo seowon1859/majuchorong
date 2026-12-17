@@ -1907,6 +1907,29 @@ body { overflow-x: clip; }
   function kick() { p = progress(); if (!rafOn && running) { rafOn = true; last = performance.now(); requestAnimationFrame(draw); } }
   new IntersectionObserver(function (es) { running = es[0].isIntersecting; if (running) kick(); }, { rootMargin: '200px 0px' }).observe(sec);
   window.addEventListener('scroll', kick, { passive: true });
+
+  // 한 번 스크롤해 장면에 들어오면, 렌더링 사진(갤러리)이 나올 때까지 저절로 끝까지 재생한다
+  var auto = false, played = false, lastY = window.scrollY;
+  function block(e) { if (auto) e.preventDefault(); }
+  window.addEventListener('wheel', block, { passive: false });
+  window.addEventListener('touchmove', block, { passive: false });
+  function autoplay() {
+    auto = true; played = true;
+    var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight, top = window.scrollY + r.top;
+    var from = window.scrollY, to = top + span * (HOLD + .04), t0 = performance.now(), dur = Math.max(2500, (to - from) / span * 6000);
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      window.scrollTo(0, from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step); else auto = false;
+    })(t0);
+  }
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY, down = y > lastY; lastY = y;
+    if (auto || reduce) return;
+    var pr = progress();
+    if (pr <= 0) { played = false; return; }               // 장면 위로 다시 올라가면 다음에 또 재생
+    if (!played && down && pr > 0 && pr < HOLD * .6) autoplay();
+  }, { passive: true });
   draw();
   }
   var bootIO = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bootIO.disconnect(); boot(); } }, { rootMargin: '120% 0px' });
