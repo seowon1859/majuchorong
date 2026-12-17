@@ -1606,17 +1606,82 @@ body { overflow-x: clip; }
   // ---------- 모드: 자동시연(기본) ↔ 대화 시작하기(전등의 소리 센서) ----------
   // 대화 시작하기: 크롬·엣지 데스크톱이면 전등(아두이노)을 USB로 연결해 센서 값을 그대로 받는다(Web Serial).
   // 아두이노가 115200으로 보내는 "p2p:.. vol:.. db:.. light:.. state:.." 줄을 읽는다.
-  // 연결할 수 없는 브라우저(사파리, 휴대폰)에서는 이 기기의 마이크로 대신 듣는다.
+  // 연결할 수 없는 브라우저(사파리, 휴대폰)는 마이크 대신, 전등이 연결된 노트북이 중계 서버로 보내는 값을 받아 똑같이 보여준다(나눠 보기).
   var mode = 'demo';
   var ard = null;   // { port, reader, vol, light, state, at }
   var STATES = ['silent', 'talk', 'keep', 'conflict'];
+
+  // ---------- 전등 값 나눠 보기: 전등이 연결된 노트북 → 다른 기기(휴대폰 등) ----------
+  // 노트북이 전등에서 받은 값을 공개 MQTT 중계 서버로 0.1초마다 보내고,
+  // 다른 기기의 같은 웹사이트는 그 값을 받아 노트북과 똑같은 화면을 보여준다. (마이크는 쓰지 않는다)
+  var RELAY_TOPIC = 'seowon1859/majuchorong/live/v1';
+  var RELAY_URLS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  var ME = Math.random().toString(36).slice(2, 10);
+  var remote = null;          // { v, l, s, at } — 다른 기기(전등이 연결된 노트북)에서 온 값
+  var userDemo = false;       // 이 기기에서 '자동시연'을 직접 누르면 나눠 보기를 멈춘다
+  function Relay(url, topic, onMsg) {   // 아주 작은 MQTT 3.1.1 (WebSocket, QoS 0) 클라이언트
+    var ws = null, buf = new Uint8Array(0), ok = false, ping = 0, wait = 1500, enc = new TextEncoder(), dec = new TextDecoder();
+    function str(x) { var b = enc.encode(x); return [b.length >> 8, b.length & 255].concat(Array.prototype.slice.call(b)); }
+    function pkt(type, body) {
+      var n = body.length, rl = [];
+      do { var d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; rl.push(d); } while (n > 0);
+      return new Uint8Array([type].concat(rl, body));
+    }
+    function retry() { setTimeout(open, wait); wait = Math.min(wait * 2, 30000); }
+    function closed() { if (!ws) return; ws.onclose = ws.onerror = ws.onmessage = null; ws = null; ok = false; clearInterval(ping); retry(); }
+    function parse() {
+      while (buf.length >= 2) {
+        var mul = 1, len = 0, i = 1, b;
+        do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+        if (buf.length < i + len) return;
+        var type = buf[0] >> 4, body = buf.subarray(i, i + len);
+        if (type === 2) {                                   // CONNACK → 구독
+          ok = true; wait = 1500;
+          ws.send(pkt(0x82, [0, 1].concat(str(topic), [0])));
+          ping = setInterval(function () { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 30000);
+        } else if (type === 3) {                            // PUBLISH
+          var tl = (body[0] << 8) | body[1], off = 2 + tl + (((buf[0] >> 1) & 3) ? 2 : 0);
+          try { onMsg(dec.decode(body.subarray(off))); } catch (e) {}
+        }
+        buf = buf.slice(i + len);
+      }
+    }
+    function open() {
+      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { ws = null; retry(); return; }
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = function () { ws.send(pkt(0x10, str('MQTT').concat([4, 2, 0, 60], str('mj' + ME + Math.random().toString(36).slice(2, 6))))); };
+      ws.onmessage = function (e) { var d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length); n.set(buf); n.set(d, buf.length); buf = n; parse(); };
+      ws.onclose = ws.onerror = closed;
+    }
+    open();
+    return { send: function (x) { if (!ok || !ws) return; try { ws.send(pkt(0x30, str(topic).concat(Array.prototype.slice.call(enc.encode(x))))); } catch (e) {} } };
+  }
+  var relays = [], lastPub = 0;
+  function onRelay(txt) {
+    var m = JSON.parse(txt);
+    if (!m || m.i === ME || typeof m.v !== 'number') return;   // 내가 보낸 것은 무시
+    remote = { v: m.v, l: typeof m.l === 'number' ? m.l : null, s: STATES.indexOf(m.s) >= 0 ? m.s : null, at: performance.now() };
+  }
+  function share(a) {   // 전등이 연결된 이 기기 → 다른 기기들
+    var now = performance.now();
+    if (now - lastPub < 100) return; lastPub = now;
+    var x = JSON.stringify({ i: ME, v: Math.round(a.vol * 10) / 10, l: a.light, s: a.state });
+    relays.forEach(function (r) { r.send(x); });
+  }
+  if (!('serial' in navigator)) note('자동시연 중이에요. 노트북에 전등이 연결되면 여기서도 같은 화면이 보여요');
+  setTimeout(function () {
+    if (!('WebSocket' in window) || !window.TextEncoder) return;
+    RELAY_URLS.forEach(function (u) { relays.push(Relay(u, RELAY_TOPIC, onRelay)); });
+  }, 1200);
   function note(t) { $('ixnote').textContent = t; }
   function setMode(m) {
     mode = m;
     $('live').setAttribute('aria-pressed', m !== 'demo'); $('demo').setAttribute('aria-pressed', m === 'demo');
     $('live').className = 'cr-btn' + (m !== 'demo' ? '' : ' cr-btn--ghost');
     $('demo').className = 'cr-btn' + (m === 'demo' ? '' : ' cr-btn--ghost');
-    if (m === 'demo') note('자동시연 중이에요. 대화 시작하기를 누르면 전등의 소리 센서로 들어요');
+    if (m === 'demo') note('serial' in navigator ? '자동시연 중이에요. 대화 시작하기를 누르면 전등의 소리 센서로 들어요'
+                                              : '자동시연 중이에요. 노트북에 전등이 연결되면 여기서도 같은 화면이 보여요');
+    if (m === 'mirror') note('전등이 보내는 소리 값을 그대로 보여주는 중이에요');
   }
   function closePort() {
     var a = ard; ard = null;
@@ -1660,6 +1725,7 @@ body { overflow-x: clip; }
           me.vol = d.vol; me.light = d.light !== undefined ? d.light / 100 : null;
           me.state = d.state !== undefined ? (STATES[d.state | 0] || 'silent') : null;
           me.at = performance.now();
+          share(me);
         });
         read();
       }).catch(function () {
@@ -1739,8 +1805,15 @@ body { overflow-x: clip; }
     if (a && a.alive) note('전등에서 글자는 오는데 소리 값을 못 읽었어요: "' + a.last + '" — 마주초롱등 아두이노 코드를 올렸는지 확인해주세요');
     else note('고른 포트에서 아무것도 안 들어와요. usbmodem 포트를 골랐는지, 아두이노 코드에 Serial.begin(115200)이 있는지 확인해주세요');
   }
-  $('live').addEventListener('click', function () { if ('serial' in navigator) startSerial(); else startMic(); });
-  $('demo').addEventListener('click', function () { setMode('demo'); });
+  function remoteLive() { return remote && performance.now() - remote.at < 2500; }
+  $('live').addEventListener('click', function () {
+    userDemo = false;
+    if ('serial' in navigator) { startSerial(); return; }
+    // 휴대폰·사파리: 전등에 직접 연결할 수 없으니, 전등이 연결된 노트북의 값을 받아 보여준다
+    if (remoteLive()) setMode('mirror');
+    else note('노트북에서 먼저 전등을 연결해주세요. 연결되면 여기서도 같은 화면이 바로 보여요');
+  });
+  $('demo').addEventListener('click', function () { userDemo = mode === 'mirror' || userDemo; setMode('demo'); });
   if ('serial' in navigator) navigator.serial.addEventListener('disconnect', function () { if (ard) lost(); });
 
   var three = null;
@@ -1853,6 +1926,8 @@ body { overflow-x: clip; }
   var last = performance.now();
   function loop(now) {
     var dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+    if (mode !== 'lamp' && mode !== 'mirror' && !userDemo && remoteLive()) setMode('mirror');   // 전등 값이 들어오면 저절로 나눠 보기
+    if (mode === 'mirror' && !remoteLive()) { setMode('demo'); note('전등 값이 끊겨 자동시연으로 돌아왔어요'); }
     if (mode === 'lamp' && ard && ard.at && now - ard.at > 6000) lost();   // 값이 6초 넘게 안 오면 연결이 끊긴 것 (아두이노 재시작+소음 측정은 약 4.5초)
     if (mode === 'lamp' && ard && !ard.at && !ard.alive && ard.baud === 115200 && now - ard.opened > 7000) retry9600();   // 7초 동안 글자가 하나도 없으면 9600으로 다시
     if (mode === 'lamp' && ard && !ard.at && now - ard.opened > (ard.baud === 115200 ? 12000 : 8000)) noData();   // 그래도 값이 없으면 안내
@@ -1865,6 +1940,10 @@ body { overflow-x: clip; }
     } else if (mode === 'lamp') {                     // 연결 직후 첫 값을 기다리는 중
       vol += (0 - vol) * Math.min(1, dt * 8);
       level = level > IDLE ? Math.max(IDLE, level - dt / DOWN) : Math.min(IDLE, level + dt / UP); state = 'silent';
+    } else if (mode === 'mirror' && remoteLive()) {   // 나눠 보기: 노트북이 전등에서 받은 값을 그대로
+      vol += (remote.v - vol) * Math.min(1, dt * 12);
+      if (remote.l !== null) { level += (remote.l - level) * Math.min(1, dt * 12); state = remote.s || 'silent'; }
+      else step(dt, remote.v);
     } else {
       var target = mode === 'mic' && mic ? micVol() : demoVol(t);
       vol += (target - vol) * Math.min(1, dt * 8);
