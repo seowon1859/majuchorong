@@ -216,9 +216,9 @@ body { margin: 0; font-family: var(--font-sans); background: var(--hanji-100); c
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E %3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.013889' numOctaves='4' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .55 0 0 0 0 .42 0 0 0 1.6 -.72'/%3E%3C/filter%3E %3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.850000' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .46 0 0 0 0 .32 0 0 0 .6 -.25'/%3E%3C/filter%3E %3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.055556 0.025000' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .97 0 0 0 -4 .5'/%3E%3C/filter%3E %3Cfilter id='d'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.025000 0.055556' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .53 0 0 0 0 .4 0 0 0 -4 .42'/%3E%3C/filter%3E %3Crect width='100%25' height='100%25' filter='url%28%23c%29' opacity='.45'/%3E %3Crect width='100%25' height='100%25' filter='url%28%23g%29' opacity='.22'/%3E %3Crect width='100%25' height='100%25' filter='url%28%23f%29' opacity='1'/%3E %3Crect width='100%25' height='100%25' filter='url%28%23d%29' opacity='.6'/%3E %3C/svg%3E"); background-size: 360px 360px; }
 .cr-nav__in { max-width: var(--container-max); margin: 0 auto; height: var(--nav-height); padding: 0 var(--space-16);
   display: flex; align-items: center; justify-content: space-between; }
-.cr-nav__brand { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.cr-nav__brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
 .cr-nav__tabs { display: flex; gap: var(--nav-gap); margin: 0; padding: 0; list-style: none; }
-.cr-nav__tabs a { font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: .02em; color: var(--ink-muted); text-decoration: none;
+.cr-nav__tabs a { font-size: 19px; line-height: 26px; font-weight: 400; letter-spacing: .02em; color: var(--ink-muted); text-decoration: none;
   transition: color var(--ui-fade); }
 .cr-nav__tabs a:hover { color: var(--ink); }
 .cr-nav__tabs a[aria-current="page"] { color: var(--ink); font-weight: 500; }
@@ -355,9 +355,9 @@ html { scroll-behavior: smooth; }
   .cr-ix__val { font-size: 72px; line-height: 72px; }
   .cr-ix__unit { font-size: 16px; line-height: 24px; }
   .cr-nav__in { padding: 0 20px; height: 56px; }
-  .cr-nav__brand { font-size: 14px; }
+  .cr-nav__brand { font-size: 17px; }
   .cr-nav__tabs { gap: var(--space-4); }
-  .cr-nav__tabs a { font-size: 13px; }
+  .cr-nav__tabs a { font-size: 16px; }
   .cr-pagelabel { top: calc(56px + var(--space-3)); right: 20px; font-size: 12px; }
   .cr-guide { padding: 0 20px var(--space-12); }
   .cr-guide__bar { grid-template-columns: 1fr auto; row-gap: 0; }
@@ -785,7 +785,7 @@ html.cr-fly-on .cr-fly.is-in { opacity: 1; transform: none; filter: none; }
 .cr-splash__voice.is-left.is-gone, .cr-splash__voice.is-right.is-gone { opacity: 0; transform: translateY(10px); filter: blur(4px); transition: opacity .8s ease-in, transform .9s ease-in, filter .8s ease-in; }
 /* 마무리: 대표 문구도 빠르게 사라지고, 초롱이 가운데서 살짝 내려갔다가 위로 날아오르며 사라진다 */
 .cr-splash.is-end .cr-splash__line { transition: opacity .7s ease, filter .7s ease; }
-.cr-splash.is-leave .cr-splash__lamp { animation: crLampLeave 1.3s cubic-bezier(.5, 0, .3, 1) forwards; }
+.cr-splash.is-leave .cr-splash__lamp { animation: crLampLeave .9s cubic-bezier(.5, 0, .3, 1) forwards; }
 .cr-splash.is-leave .cr-splash__clear { opacity: 0; transition: opacity .5s ease; }
 @keyframes crLampLeave {
   0% { transform: translate(-50%, -50%); opacity: 1; }
@@ -1016,7 +1016,7 @@ body { overflow-x: clip; }
     shown[side] = true;
     var v = q('.cr-splash__voice.is-' + side); v.classList.add('is-on');
     at(1.6, function () { v.classList.add('is-gone'); });
-    if (shown.left && shown.right) at(2.5, end);   // 두 글씨가 모두 사라지면 마무리
+    if (shown.left && shown.right) at(1.2, end);   // 두 번째 글씨를 읽을 만큼만 보여주고 바로 마무리
   }
   (function watch() { if (done) return; if (canMove) tryPlant(false); requestAnimationFrame(watch); })();
   // 한참 움직이지 않으면(발표 중 등) 초롱이 스스로 세 군데를 돈다
@@ -1034,23 +1034,13 @@ body { overflow-x: clip; }
       })(t0);
     })();
   }
-  function end() {   // 글씨가 모두 사라지면: 초롱이 가운데로 돌아옴 → 살짝 내려갔다가 위로 날아오르며 사라짐 → 밝아지며 첫 화면
+  function end() {   // 두 번째 글씨가 나오면: 초롱이 그 자리에서 위로 날아오르며 사라짐 → 바로 밝아지며 첫 화면
     if (ended) return;
     ended = true; canMove = false; dragging = false; el.classList.remove('is-drag');
-    el.classList.add('is-end'); q('.cr-splash__line').classList.add('is-gone');
-    at(0.8, function () {
-      el.classList.add('is-dark'); field.darken(); if (snow) snow.fadeOut();
-      var from = lamp.tx, t0 = performance.now();
-      (function step(now) {
-        if (done) return;
-        var p = Math.min(1, (now - t0) / 1000), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        lamp.tx = from + (.5 - from) * e; place();
-        if (p < 1) requestAnimationFrame(step);
-      })(t0);
-    });
-    at(2.0, function () { el.classList.add('is-leave'); });
-    at(3.2, function () { el.classList.add('is-zoom'); });
-    at(4.3, function () { finish(false); });
+    el.classList.add('is-end', 'is-leave'); q('.cr-splash__line').classList.add('is-gone');
+    if (snow) snow.fadeOut();
+    at(0.5, function () { el.classList.add('is-zoom'); });
+    at(1.4, function () { finish(false); });
   }
 
   q('.cr-splash__skip').addEventListener('click', function (e) { e.stopPropagation(); finish(true); });
