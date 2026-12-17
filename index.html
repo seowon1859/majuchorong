@@ -937,6 +937,10 @@ html.cr-fly-on .cr-lt-bars[data-wipe].is-in { clip-path: inset(-140px -80px -40p
 @keyframes crBarBreath { from { opacity: 1; } to { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .cr-lt-bars i::after { animation: none !important; opacity: 1 !important; } }
 
+/* ========== QR: 시연 화면에서 더 아래로 ========== */
+.cr-qr { padding-top: var(--space-32); }
+@media (max-width: 767px) { .cr-qr { padding-top: var(--space-16); } }
+
 html { scroll-padding-top: 72px; }
 body { overflow-x: clip; }
 .cr-shots__tabs { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
@@ -1378,7 +1382,7 @@ body { overflow-x: clip; }
     </figure>
   </div>
 </section>
-<section class="cr-screen" id="interaction" data-tab="interaction" data-label="Logic">
+<section class="cr-screen" data-tab="interaction" data-label="Logic">
   <div class="cr-inner">
     <p class="cr-credit">Software Design</p>
     <div class="cr-logic">
